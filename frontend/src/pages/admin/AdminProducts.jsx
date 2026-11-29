@@ -105,30 +105,52 @@ export function AdminProducts() {
     setModalOpen(true);
   };
 
-  const handleImageFilesUpload = async (e) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+  const MAX_PHOTO_SIZE_BYTES = Math.round(3.5 * 1024 * 1024);
 
-    setUploadingImages(true);
-    const formData = new FormData();
-    for (let i = 0; i < files.length; i++) {
-      formData.append('images', files[i]);
+  const handleImageFilesUpload = async (e) => {
+    const fileList = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (fileList.length === 0) return;
+
+    const oversized = fileList.find((file) => file.size > MAX_PHOTO_SIZE_BYTES);
+    if (oversized) {
+      showToast({
+        type: 'error',
+        message: `"${oversized.name}" exceeds the 3.5MB limit. Please upload photos up to 3.5MB.`,
+      });
+      return;
     }
 
+    setUploadingImages(true);
+    const uploadedImages = [];
     try {
-      const res = await api.post('/admin/products/upload-images', formData);
-      if (res.success) {
-        const newImages = res.data.map((item, idx) => ({
-          url: item.mediumUrl || item.url,
-          storageKey: item.storageKey || null,
-          isPrimary: form.images.length === 0 && idx === 0,
-        }));
-        setForm(prev => ({ ...prev, images: [...prev.images, ...newImages] }));
-        showToast({ type: 'success', message: `${files.length} photo(s) optimized & uploaded!` });
+      // Upload one file per request so combined multi-photo payloads never exceed Vercel's 4.5MB limit
+      for (const file of fileList) {
+        const formData = new FormData();
+        formData.append('images', file);
+        const res = await api.post('/admin/products/upload-images', formData);
+        if (res.success && Array.isArray(res.data)) {
+          uploadedImages.push(...res.data);
+        }
+      }
+
+      if (uploadedImages.length > 0) {
+        showToast({ type: 'success', message: `${uploadedImages.length} photo(s) optimized & uploaded!` });
       }
     } catch (err) {
       showToast({ type: 'error', message: err.message || 'Image upload failed' });
     } finally {
+      if (uploadedImages.length > 0) {
+        setForm((prev) => {
+          const hasPrimary = prev.images.some((img) => img.isPrimary);
+          const mapped = uploadedImages.map((item, idx) => ({
+            url: item.mediumUrl || item.url,
+            storageKey: item.storageKey || null,
+            isPrimary: !hasPrimary && idx === 0,
+          }));
+          return { ...prev, images: [...prev.images, ...mapped] };
+        });
+      }
       setUploadingImages(false);
     }
   };
@@ -400,7 +422,7 @@ export function AdminProducts() {
           <div className="p-3.5 sm:p-4 rounded-xl border-2 border-dashed border-border bg-surface space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <label className="text-xs font-bold uppercase tracking-wider text-primary">
-                Product Photos (Upload multiple)
+                Product Photos (Max 3.5MB per photo)
               </label>
               <label className="px-3 py-1.5 bg-white border border-border rounded-lg text-xs font-bold cursor-pointer hover:bg-butter flex items-center justify-center gap-1.5 w-full sm:w-auto">
                 <Upload className="w-3.5 h-3.5" />

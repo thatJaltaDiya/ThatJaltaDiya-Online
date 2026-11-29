@@ -4,14 +4,15 @@ import { apiError } from '../utils/response.js';
 
 // Allowed MIME types and extensions
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+export const MAX_IMAGE_FILE_SIZE_BYTES = Math.round(3.5 * 1024 * 1024); // 3.5 MB (safe under Vercel's 4.5 MB limit)
 
 const storage = multer.memoryStorage();
 
 export const upload = multer({
   storage,
   limits: {
-    fileSize: 5 * 1024 * 1024, // 5 MB max per file
-    files: 8,                  // max 8 images per upload
+    fileSize: MAX_IMAGE_FILE_SIZE_BYTES,
+    files: 8, // max 8 images per upload
   },
   fileFilter: (_req, file, cb) => {
     if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
@@ -52,7 +53,7 @@ export async function validateImageMagicBytes(req, res, next) {
 export function handleUploadErrors(err, req, res, next) {
   if (err instanceof multer.MulterError) {
     if (err.code === 'LIMIT_FILE_SIZE') {
-      return apiError(res, 'File too large. Maximum size is 5MB.', 400, 'FILE_TOO_LARGE');
+      return apiError(res, 'File too large. Maximum size is 3.5MB.', 400, 'FILE_TOO_LARGE');
     }
     if (err.code === 'LIMIT_FILE_COUNT') {
       return apiError(res, 'Too many files. Maximum is 8 files at once.', 400, 'TOO_MANY_FILES');

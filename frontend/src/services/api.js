@@ -28,6 +28,33 @@ const processQueue = (error, token = null) => {
   failedQueue = [];
 };
 
+async function parseResponseBody(response) {
+  const text = await response.text();
+  if (!text) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    return {
+      success: false,
+      error: {
+        message:
+          response.status === 413
+            ? 'Upload too large. Maximum allowed size is 3.5MB per photo.'
+            : `Unexpected server response (${response.status || 'network error'}). Please try again.`,
+        code: `HTTP_${response.status || 500}`,
+      },
+    };
+  }
+}
+
+function buildHttpError(response, json) {
+  const error = new Error(json?.error?.message || 'Request failed');
+  error.status = response.status;
+  error.code = json?.error?.code;
+  error.details = json?.error?.details;
+  return error;
+}
+
 export const api = {
   getAccessToken: () => inMemoryAccessToken,
   setAccessToken: (token) => {
@@ -84,9 +111,14 @@ export const api = {
         if (isRefreshing) {
           return new Promise((resolve, reject) => {
             failedQueue.push({ resolve, reject });
-          }).then(token => {
+          }).then(async (token) => {
             config.headers['Authorization'] = `Bearer ${token}`;
-            return fetch(url, config).then(res => res.json());
+            const retryRes = await fetch(url, config);
+            const retryJson = await parseResponseBody(retryRes);
+            if (!retryRes.ok) {
+              throw buildHttpError(retryRes, retryJson);
+            }
+            return retryJson;
           });
         }
 
@@ -120,11 +152,16 @@ export const api = {
             // Replay original request
             config.headers['Authorization'] = `Bearer ${newToken}`;
             const retryRes = await fetch(url, config);
-            return await retryRes.json();
+            const retryJson = await parseResponseBody(retryRes);
+            if (!retryRes.ok) {
+              throw buildHttpError(retryRes, retryJson);
+            }
+            return retryJson;
           } else {
             api.clearAccessToken();
             processQueue(new Error('Session expired'), null);
-            return await response.json();
+            const expiredJson = await parseResponseBody(response);
+            throw buildHttpError(response, expiredJson);
           }
         } catch (refreshErr) {
           api.clearAccessToken();
@@ -135,13 +172,9 @@ export const api = {
         }
       }
 
-      const json = await response.json();
+      const json = await parseResponseBody(response);
       if (!response.ok) {
-        const error = new Error(json.error?.message || 'Request failed');
-        error.status = response.status;
-        error.code = json.error?.code;
-        error.details = json.error?.details;
-        throw error;
+        throw buildHttpError(response, json);
       }
 
       return json;
