@@ -34,6 +34,7 @@ import contactRoutes from "./routes/contact.routes.js";
 import paymentRoutes from "./routes/payment.routes.js";
 import webhooksRoutes from "./routes/webhooks.routes.js";
 import adminRoutes from "./routes/admin/admin.routes.js";
+import exposeRoute from "./routes/expose.routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -92,17 +93,11 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: [
-          "'self'",
-          "https://checkout.razorpay.com",
-        ],
+        scriptSrc: ["'self'", "https://checkout.razorpay.com"],
         styleSrc: ["'self'", "https://fonts.googleapis.com", "'unsafe-inline'"],
         fontSrc: ["'self'", "https://fonts.gstatic.com"],
         imgSrc: allowedImgSrc,
-        frameSrc: [
-          "https://api.razorpay.com",
-          "https://checkout.razorpay.com",
-        ],
+        frameSrc: ["https://api.razorpay.com", "https://checkout.razorpay.com"],
         frameAncestors: ["'none'"],
         objectSrc: ["'none'"],
         upgradeInsecureRequests: env.NODE_ENV === "production" ? [] : null,
@@ -161,7 +156,10 @@ app.use(hpp());
 app.use(compression());
 
 // Body Parsers: Raw body for signed payment webhooks; 200kb for admin; 10kb default
-app.use("/api/v1/webhooks", express.raw({ type: "application/json", limit: "256kb" }));
+app.use(
+  "/api/v1/webhooks",
+  express.raw({ type: "application/json", limit: "256kb" }),
+);
 app.use("/api/v1/admin", express.json({ limit: "200kb" }));
 app.use(express.json({ limit: "10kb" }));
 app.use(express.urlencoded({ extended: true, limit: "10kb" }));
@@ -322,6 +320,7 @@ app.use("/api/v1/contact", contactRoutes);
 app.use("/api/v1/payments", paymentRoutes);
 app.use("/api/v1/webhooks", webhooksRoutes);
 app.use("/api/v1/admin", adminRoutes);
+app.use("/api/v1/expose", exposeRoute);
 
 // Serve uploaded images from Neon Object Storage (or local fallback)
 app.get("/api/v1/uploads/:key", async (req, res, next) => {
