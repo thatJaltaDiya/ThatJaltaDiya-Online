@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import DOMPurify from 'dompurify';
@@ -7,6 +7,7 @@ import { Button } from '../components/ui/Button.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Card } from '../components/ui/Card.jsx';
 import { Skeleton } from '../components/ui/Skeleton.jsx';
+import { ShareProductButton } from '../components/ui/ShareProductButton.jsx';
 import { api } from '../services/api.js';
 import { useCart } from '../context/CartContext.jsx';
 import { useWishlist } from '../context/WishlistContext.jsx';
@@ -20,6 +21,9 @@ export function ProductDetail() {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [selectedVariant, setSelectedVariant] = useState(null);
   const [quantity, setQuantity] = useState(1);
+  const [loadingMoreCategory, setLoadingMoreCategory] = useState(false);
+  const [loadedExtraCategory, setLoadedExtraCategory] = useState(false);
+  const relatedSectionRef = useRef(null);
 
   const { isAdmin } = useAuth();
   const { addToCart, isAddingToCart } = useCart();
@@ -28,11 +32,13 @@ export function ProductDetail() {
   useEffect(() => {
     async function loadProduct() {
       setLoading(true);
+      setLoadedExtraCategory(false);
       try {
         const res = await api.get(`/products/${slug}`);
         if (res.success) {
-          setProductData(res.data.product);
-          setRelatedProducts(res.data.relatedProducts || []);
+          const current = res.data.product;
+          setProductData(current);
+          setRelatedProducts((res.data.relatedProducts || []).filter((item) => item.id !== current.id));
           if (res.data.product.variants?.length > 0) {
             setSelectedVariant(res.data.product.variants[0]);
           } else {
@@ -49,6 +55,46 @@ export function ProductDetail() {
     }
     loadProduct();
   }, [slug]);
+
+  useEffect(() => {
+    const categorySlug = productData?.category?.slug;
+    const currentId = productData?.id;
+    const el = relatedSectionRef.current;
+
+    if (!categorySlug || !currentId || !el || loadedExtraCategory || relatedProducts.length < 8) {
+      return;
+    }
+    if (typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      async (entries) => {
+        if (!entries[0]?.isIntersecting) return;
+        observer.disconnect();
+        setLoadedExtraCategory(true);
+        setLoadingMoreCategory(true);
+        try {
+          const res = await api.get(`/products?category=${encodeURIComponent(categorySlug)}&limit=16`);
+          if (res?.success && Array.isArray(res.data)) {
+            setRelatedProducts((prev) => {
+              const seen = new Set(prev.map((item) => item.id));
+              const extras = res.data.filter((item) => item.id !== currentId && !seen.has(item.id));
+              return [...prev, ...extras];
+            });
+          }
+        } catch {
+          // ignore supplementary scroll load errors
+        } finally {
+          setLoadingMoreCategory(false);
+        }
+      },
+      { rootMargin: '200px' }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [productData?.id, productData?.category?.slug, relatedProducts.length, loadedExtraCategory]);
 
   if (loading) {
     return (
@@ -162,11 +208,10 @@ export function ProductDetail() {
                   <button
                     key={img.id || idx}
                     onClick={() => setActiveImageIndex(idx)}
-                    className={`relative w-20 h-20 rounded-xl overflow-hidden border-2 transition-all flex-shrink-0 cursor-pointer ${
-                      activeImageIndex === idx
-                        ? 'border-primary ring-2 ring-primary/20 scale-95'
-                        : 'border-border/30 hover:border-border/60'
-                    }`}
+                    className={`relative w-20 h-20 rounded-xl overflow-hidden border-2 transition-all flex-shrink-0 cursor-pointer ${activeImageIndex === idx
+                      ? 'border-primary ring-2 ring-primary/20 scale-95'
+                      : 'border-border/30 hover:border-border/60'
+                      }`}
                   >
                     <img src={img.url} alt="" className="w-full h-full object-cover" />
                   </button>
@@ -217,11 +262,10 @@ export function ProductDetail() {
                         key={variant.id}
                         type="button"
                         onClick={() => setSelectedVariant(variant)}
-                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                          isSelected
-                            ? 'border-primary bg-primary/5 ring-1 ring-primary/20 font-bold shadow-sm'
-                            : 'border-border/30 bg-white hover:border-border font-medium'
-                        }`}
+                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${isSelected
+                          ? 'border-primary bg-primary/5 ring-1 ring-primary/20 font-bold shadow-sm'
+                          : 'border-border/30 bg-white hover:border-border font-medium'
+                          }`}
                       >
                         <div className="text-xs font-bold text-primary truncate">{variant.name}</div>
                         <div className="text-[11px] text-accent mt-0.5">₹{(variant.price / 100).toFixed(0)}</div>
@@ -276,14 +320,21 @@ export function ProductDetail() {
 
                   <button
                     onClick={() => toggleWishlist(productData.id)}
-                    className={`p-3.5 rounded-full border-2 border-border shadow-pop-sm hover:scale-105 transition-all min-h-[44px] min-w-[44px] flex items-center justify-center ${
-                      itemWishlisted ? 'bg-accent/10 border-accent text-accent' : 'bg-white text-primary'
-                    }`}
+                    className={`p-3.5 rounded-full border-2 border-border shadow-pop-sm hover:scale-105 transition-all min-h-[44px] min-w-[44px] flex items-center justify-center ${itemWishlisted ? 'bg-accent/10 border-accent text-accent' : 'bg-white text-primary'
+                      }`}
                     aria-label="Add to favorites"
                   >
                     <Heart className={`w-5 h-5 ${itemWishlisted ? 'fill-accent text-accent' : ''}`} />
                   </button>
+
+                  <ShareProductButton product={productData} variant="detail" />
                 </div>
+              </div>
+            )}
+
+            {isAdmin && (
+              <div className="pt-2">
+                <ShareProductButton product={productData} variant="detail" />
               </div>
             )}
 
@@ -298,35 +349,79 @@ export function ProductDetail() {
           </div>
         </div>
 
-        {/* Related Products Carousel */}
+        {/* Same-Category Products on Scroll */}
         {relatedProducts.length > 0 && (
-          <div className="mt-24 pt-12 border-t border-border/15">
-            <span className="text-xs font-bold tracking-wider text-accent uppercase block mb-2">YOU MAY ALSO LOVE</span>
-            <h2 className="font-editorial text-2xl sm:text-3xl font-extrabold text-primary mb-8">
-              More Handcrafted Wonders
-            </h2>
+          <section ref={relatedSectionRef} className="mt-20 pt-10 border-t border-border/15">
+            <div className="flex flex-wrap items-end justify-between gap-3 mb-6 sm:mb-8">
+              <div>
+                <span className="text-xs font-bold tracking-wider text-accent uppercase block mb-1.5">
+                  MORE FROM {productData.category?.name || 'THIS CATEGORY'}
+                </span>
+                <h2 className="font-editorial text-2xl sm:text-3xl font-extrabold text-primary">
+                  More in {productData.category?.name || 'This Collection'}
+                </h2>
+              </div>
+              {productData.category?.slug && (
+                <Link
+                  to={`/shop?category=${productData.category.slug}`}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-accent hover:underline"
+                >
+                  <span>View All in {productData.category.name}</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </Link>
+              )}
+            </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-              {relatedProducts.map(rel => (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
+              {relatedProducts.map(rel => {
+                const isRelWishlisted = isWishlisted(rel.id);
+                const relHasDiscount = rel.compareAtPrice && rel.compareAtPrice > rel.price;
+                return (
                 <div
                   key={rel.id}
-                  className="bg-white rounded-2xl p-3 border border-border/20 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between group"
+                  className="bg-white rounded-2xl p-2.5 sm:p-3 border border-border/20 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between group"
                 >
-                  <Link to={`/product/${rel.slug}`} className="block aspect-square rounded-xl overflow-hidden bg-surface/40 mb-3 relative">
-                    <img
-                      src={rel.images?.[0]?.url || "/uploads/placeholder.webp"}
-                      alt={rel.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  </Link>
+                  <div className="relative aspect-square rounded-xl overflow-hidden bg-surface/40 mb-3">
+                    <Link to={`/product/${rel.slug}`} className="block w-full h-full">
+                      <img
+                        src={rel.images?.[0]?.url || "/uploads/placeholder.webp"}
+                        alt={rel.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    </Link>
+                    <div className="absolute top-2.5 right-2.5 flex flex-col gap-1.5">
+                      {!isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => toggleWishlist(rel.id)}
+                          className="w-8 h-8 rounded-full bg-white/95 shadow-sm hover:scale-110 active:scale-95 flex items-center justify-center transition-all border border-border/10"
+                          aria-label={`Wishlist ${rel.name}`}
+                        >
+                          <Heart
+                            className={`w-4 h-4 transition-colors ${
+                              isRelWishlisted ? 'fill-accent text-accent' : 'text-primary/70 hover:text-primary'
+                            }`}
+                          />
+                        </button>
+                      )}
+                      <ShareProductButton product={rel} />
+                    </div>
+                  </div>
                   <div className="flex-1 flex flex-col justify-between">
                     <Link to={`/product/${rel.slug}`} className="block">
                       <h4 className="font-sans text-sm font-bold text-primary group-hover:text-accent transition-colors truncate">
                         {rel.name}
                       </h4>
                     </Link>
-                    <div className="mt-2.5 flex items-center justify-between pt-2 border-t border-border/10">
-                      <span className="font-editorial font-bold text-primary">₹{(rel.price / 100).toFixed(0)}</span>
+                    <div className="mt-2.5 flex items-center justify-between gap-1.5 pt-2 border-t border-border/10">
+                      <div className="min-w-0">
+                        <span className="font-editorial font-bold text-primary">₹{(rel.price / 100).toFixed(0)}</span>
+                        {relHasDiscount && (
+                          <span className="text-[10px] line-through text-primary/40 ml-1 font-medium">
+                            ₹{(rel.compareAtPrice / 100).toFixed(0)}
+                          </span>
+                        )}
+                      </div>
                       {!isAdmin && (() => {
                         const isAddingRel = isAddingToCart(rel.id, null);
                         return (
@@ -335,7 +430,7 @@ export function ProductDetail() {
                             onClick={() => addToCart(rel.id, null, 1)}
                             disabled={rel.stock <= 0 || isAddingRel}
                             aria-busy={isAddingRel}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-primary text-white hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
+                            className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-primary text-white hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm flex-shrink-0"
                             aria-label={`Add ${rel.name} to bag`}
                           >
                             {isAddingRel ? (
@@ -350,9 +445,17 @@ export function ProductDetail() {
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
-          </div>
+            {loadingMoreCategory && (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 mt-4">
+                {Array(4).fill(0).map((_, idx) => (
+                  <Skeleton key={idx} className="aspect-square w-full rounded-2xl" />
+                ))}
+              </div>
+            )}
+          </section>
         )}
       </div>
     </>

@@ -6,6 +6,7 @@ import { Button } from '../components/ui/Button.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Card } from '../components/ui/Card.jsx';
 import { Skeleton } from '../components/ui/Skeleton.jsx';
+import { ShareProductButton } from '../components/ui/ShareProductButton.jsx';
 import { api } from '../services/api.js';
 import { useCart } from '../context/CartContext.jsx';
 import { useWishlist } from '../context/WishlistContext.jsx';
@@ -175,11 +176,10 @@ export function Shop() {
                   updateFilter({ category: undefined, page: 1 });
                   setFilterDrawerOpen(false);
                 }}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
-                  !selectedCategory
-                    ? 'bg-primary text-white border-primary'
-                    : 'bg-surface/60 text-primary border-border/20'
-                }`}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${!selectedCategory
+                  ? 'bg-primary text-white border-primary'
+                  : 'bg-surface/60 text-primary border-border/20'
+                  }`}
               >
                 All Products
               </button>
@@ -190,11 +190,10 @@ export function Shop() {
                     updateFilter({ category: cat.slug, page: 1 });
                     setFilterDrawerOpen(false);
                   }}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
-                    selectedCategory === cat.slug
-                      ? 'bg-primary text-white border-primary'
-                      : 'bg-surface/60 text-primary border-border/20'
-                  }`}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${selectedCategory === cat.slug
+                    ? 'bg-primary text-white border-primary'
+                    : 'bg-surface/60 text-primary border-border/20'
+                    }`}
                 >
                   {cat.name} ({cat._count?.products || 0})
                 </button>
@@ -213,11 +212,10 @@ export function Shop() {
               <div className="space-y-1.5">
                 <button
                   onClick={() => updateFilter({ category: undefined, page: 1 })}
-                  className={`w-full text-left px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
-                    !selectedCategory
-                      ? 'bg-primary text-white shadow-sm'
-                      : 'text-primary/80 hover:text-primary hover:bg-surface/60'
-                  }`}
+                  className={`w-full text-left px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${!selectedCategory
+                    ? 'bg-primary text-white shadow-sm'
+                    : 'text-primary/80 hover:text-primary hover:bg-surface/60'
+                    }`}
                 >
                   All Products
                 </button>
@@ -225,11 +223,10 @@ export function Shop() {
                   <button
                     key={cat.id}
                     onClick={() => updateFilter({ category: cat.slug, page: 1 })}
-                    className={`w-full text-left px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-between ${
-                      selectedCategory === cat.slug
-                        ? 'bg-primary text-white shadow-sm'
-                        : 'text-primary/80 hover:text-primary hover:bg-surface/60'
-                    }`}
+                    className={`w-full text-left px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-between ${selectedCategory === cat.slug
+                      ? 'bg-primary text-white shadow-sm'
+                      : 'text-primary/80 hover:text-primary hover:bg-surface/60'
+                      }`}
                   >
                     <span>{cat.name}</span>
                     <span className="text-[10px] opacity-70">({cat._count?.products || 0})</span>
@@ -296,19 +293,21 @@ export function Shop() {
                           />
                         </Link>
 
-                        {!isAdmin && (
-                          <button
-                            onClick={() => toggleWishlist(product.id)}
-                            className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 shadow-sm hover:scale-110 active:scale-95 flex items-center justify-center transition-all border border-border/10"
-                            aria-label="Wishlist item"
-                          >
-                            <Heart
-                              className={`w-4 h-4 transition-colors ${
-                                isItemWishlisted ? 'fill-accent text-accent' : 'text-primary/70 hover:text-primary'
-                              }`}
-                            />
-                          </button>
-                        )}
+                        <div className="absolute top-2.5 right-2.5 flex flex-col gap-1.5">
+                          {!isAdmin && (
+                            <button
+                              onClick={() => toggleWishlist(product.id)}
+                              className="w-8 h-8 rounded-full bg-white/95 shadow-sm hover:scale-110 active:scale-95 flex items-center justify-center transition-all border border-border/10"
+                              aria-label="Wishlist item"
+                            >
+                              <Heart
+                                className={`w-4 h-4 transition-colors ${isItemWishlisted ? 'fill-accent text-accent' : 'text-primary/70 hover:text-primary'
+                                  }`}
+                              />
+                            </button>
+                          )}
+                          <ShareProductButton product={product} />
+                        </div>
 
                         {product.stock <= 0 && (
                           <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 pointer-events-none">

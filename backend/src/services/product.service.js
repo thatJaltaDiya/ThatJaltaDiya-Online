@@ -119,7 +119,7 @@ export async function getProductBySlug(slug) {
     throw error;
   }
 
-  // Related products from same category
+  // Related products from same category (excluding current product)
   const relatedProducts = await prisma.product.findMany({
     where: {
       categoryId: product.categoryId,
@@ -127,8 +127,12 @@ export async function getProductBySlug(slug) {
       isActive: true,
       deletedAt: null,
     },
-    take: 4,
+    orderBy: { createdAt: 'desc' },
+    take: 8,
     include: {
+      category: {
+        select: { id: true, name: true, slug: true },
+      },
       images: {
         orderBy: { sortOrder: 'asc' },
         take: 1,

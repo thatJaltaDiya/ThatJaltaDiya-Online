@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Heart, ShoppingBag, Trash2, Loader2 } from 'lucide-react';
 import { Card } from '../../components/ui/Card.jsx';
 import { Button } from '../../components/ui/Button.jsx';
+import { ShareProductButton } from '../../components/ui/ShareProductButton.jsx';
 import { useWishlist } from '../../context/WishlistContext.jsx';
 import { useCart } from '../../context/CartContext.jsx';
 
@@ -48,13 +49,16 @@ export function WishlistPage() {
                     alt={product.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <button
-                    onClick={() => toggleWishlist(product.id)}
-                    className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/95 text-accent shadow-sm hover:scale-110 active:scale-95 flex items-center justify-center transition-all border border-border/10"
-                    aria-label="Remove from favorites"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  <div className="absolute top-2 right-2 flex flex-col gap-1.5">
+                    <button
+                      onClick={() => toggleWishlist(product.id)}
+                      className="w-8 h-8 rounded-full bg-white/95 text-accent shadow-sm hover:scale-110 active:scale-95 flex items-center justify-center transition-all border border-border/10"
+                      aria-label="Remove from favorites"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                    <ShareProductButton product={product} />
+                  </div>
                 </div>
 
                 <Link to={`/product/${product.slug}`} className="block">

@@ -6,6 +6,7 @@ import { Button } from '../components/ui/Button.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Card } from '../components/ui/Card.jsx';
 import { Skeleton } from '../components/ui/Skeleton.jsx';
+import { ShareProductButton } from '../components/ui/ShareProductButton.jsx';
 import { api } from '../services/api.js';
 import { useCart } from '../context/CartContext.jsx';
 import { useWishlist } from '../context/WishlistContext.jsx';
@@ -227,19 +228,22 @@ export function Home() {
                         />
                       </Link>
 
-                      {/* Wishlist Button (customers/guests only) */}
-                      {!isAdmin && (
-                        <button
-                          onClick={() => toggleWishlist(product.id)}
-                          className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 shadow-sm hover:scale-110 active:scale-95 flex items-center justify-center transition-all border border-border/10"
-                          aria-label="Wishlist item"
-                        >
-                          <Heart
-                            className={`w-4 h-4 transition-colors ${isItemWishlisted ? 'fill-accent text-accent' : 'text-primary/70 hover:text-primary'
-                              }`}
-                          />
-                        </button>
-                      )}
+                      {/* Wishlist & Share Actions */}
+                      <div className="absolute top-2.5 right-2.5 flex flex-col gap-1.5">
+                        {!isAdmin && (
+                          <button
+                            onClick={() => toggleWishlist(product.id)}
+                            className="w-8 h-8 rounded-full bg-white/95 shadow-sm hover:scale-110 active:scale-95 flex items-center justify-center transition-all border border-border/10"
+                            aria-label="Wishlist item"
+                          >
+                            <Heart
+                              className={`w-4 h-4 transition-colors ${isItemWishlisted ? 'fill-accent text-accent' : 'text-primary/70 hover:text-primary'
+                                }`}
+                            />
+                          </button>
+                        )}
+                        <ShareProductButton product={product} />
+                      </div>
                     </div>
 
                     <div className="mt-3 flex-1 flex flex-col justify-between">
