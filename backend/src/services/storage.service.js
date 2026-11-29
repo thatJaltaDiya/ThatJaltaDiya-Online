@@ -133,6 +133,34 @@ export async function processAndStoreImage(fileBuffer, _originalName = 'image.jp
   };
 }
 
+const RAW_IMAGE_MIME_TO_EXT = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+
+/**
+ * Store an uploaded image buffer as-is without compression or format conversion.
+ */
+export async function storeRawImage(fileBuffer, mimeType) {
+  const ext = RAW_IMAGE_MIME_TO_EXT[mimeType] || 'bin';
+  const key = `cat-${crypto.randomUUID()}.${ext}`;
+  const storage = getStorageAdapter();
+
+  const result = await storage.upload({
+    key,
+    body: fileBuffer,
+    contentType: mimeType || 'application/octet-stream',
+    cacheControl: 'public, max-age=31536000, immutable',
+  });
+
+  return {
+    url: result.url,
+    storageKey: result.key,
+    isLocal: storage instanceof LocalStorageAdapter,
+  };
+}
+
 /**
  * Delete image file(s) from active storage adapter.
  */

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, Layers } from 'lucide-react';
+import { Plus, Edit2, Trash2, Layers, Upload } from 'lucide-react';
 import { Card } from '../../components/ui/Card.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
@@ -14,7 +14,10 @@ export function AdminCategories() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const { showToast } = useToast();
+
+  const MAX_CATEGORY_IMAGE_BYTES = 4 * 1024 * 1024;
 
   const [form, setForm] = useState({
     name: '',
@@ -29,10 +32,39 @@ export function AdminCategories() {
       if (res.success) {
         setCategories(res.data);
       }
-    } catch {
-      // ignore
+    } catch (err) {
+      showToast({ type: 'error', message: err.message || 'Failed to load categories.' });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCategoryImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    if (file.size > MAX_CATEGORY_IMAGE_BYTES) {
+      showToast({
+        type: 'error',
+        message: 'Category image must be under 4MB.',
+      });
+      return;
+    }
+
+    setUploadingImage(true);
+    try {
+      const formData = new FormData();
+      formData.append('image', file);
+      const res = await api.post('/admin/categories/upload-image', formData);
+      if (res.success && res.data?.url) {
+        setForm((prev) => ({ ...prev, image: res.data.url }));
+        showToast({ type: 'success', message: 'Category image uploaded!' });
+      }
+    } catch (err) {
+      showToast({ type: 'error', message: err.message || 'Failed to upload category image.' });
+    } finally {
+      setUploadingImage(false);
     }
   };
 
@@ -169,17 +201,51 @@ export function AdminCategories() {
             onChange={(e) => setForm({ ...form, description: e.target.value })}
             placeholder="Short category intro"
           />
-          <Input
-            label="Image URL (Optional)"
-            value={form.image}
-            onChange={(e) => setForm({ ...form, image: e.target.value })}
-            placeholder="/uploads/category.webp"
-          />
+          <div className="p-3.5 rounded-xl border-2 border-dashed border-border bg-surface space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-primary block">
+                  Category Image (Under 4MB)
+                </span>
+                <span className="text-[11px] font-medium text-primary/65">
+                  Upload a JPG, PNG, or WebP image under 4MB.
+                </span>
+              </div>
+              <label className="px-3 py-1.5 bg-white border border-border rounded-lg text-xs font-bold cursor-pointer hover:bg-butter flex items-center justify-center gap-1.5 w-full sm:w-auto">
+                <Upload className="w-3.5 h-3.5" />
+                <span>{form.image ? 'Replace Image' : 'Upload Image'}</span>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={handleCategoryImageUpload}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
+            {uploadingImage && (
+              <p className="text-xs text-accent font-bold animate-pulse">Uploading category image...</p>
+            )}
+
+            {form.image && (
+              <div className="relative w-20 h-20 rounded-xl border-2 border-border overflow-hidden bg-white">
+                <img src={form.image} alt="Category preview" className="w-full h-full object-cover" />
+                <button
+                  type="button"
+                  onClick={() => setForm((prev) => ({ ...prev, image: '' }))}
+                  className="absolute top-0 right-0 bg-red-600 text-white px-1.5 py-0.5 text-[10px] leading-none rounded-bl"
+                  aria-label="Remove category image"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+          </div>
           <div className="pt-2 flex justify-end gap-3">
             <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="accent" isLoading={submitting}>
+            <Button type="submit" variant="accent" isLoading={submitting} disabled={uploadingImage}>
               Save Category
             </Button>
           </div>

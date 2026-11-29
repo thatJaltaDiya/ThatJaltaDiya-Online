@@ -3,7 +3,13 @@ import * as adminController from '../../controllers/admin/admin.controller.js';
 import { requireAuth } from '../../middleware/auth.js';
 import { requireRole } from '../../middleware/rbac.js';
 import { validate } from '../../middleware/validate.js';
-import { upload, handleUploadErrors, validateImageMagicBytes } from '../../middleware/upload.js';
+import {
+  upload,
+  categoryUpload,
+  handleUploadErrors,
+  handleCategoryUploadErrors,
+  validateImageMagicBytes,
+} from '../../middleware/upload.js';
 import * as v from '../../validators/admin.validators.js';
 
 const router = Router();
@@ -31,6 +37,13 @@ router.post(
 router.post('/products/adjust-stock', validate({ body: v.adjustStockAdminSchema }), adminController.adjustStock);
 
 // Categories
+router.post(
+  '/categories/upload-image',
+  categoryUpload.single('image'),
+  handleCategoryUploadErrors,
+  validateImageMagicBytes,
+  adminController.uploadCategoryImage
+);
 router.post('/categories', validate({ body: v.createCategoryAdminSchema }), adminController.createCategory);
 router.patch('/categories/:id', validate({ body: v.updateCategoryAdminSchema }), adminController.updateCategory);
 router.delete('/categories/:id', adminController.deleteCategory);

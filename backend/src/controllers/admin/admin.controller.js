@@ -7,7 +7,7 @@ import * as couponService from '../../services/coupon.service.js';
 import * as siteSettingService from '../../services/siteSetting.service.js';
 import * as contactService from '../../services/contact.service.js';
 import * as demoService from '../../services/demo.service.js';
-import { processAndStoreImage } from '../../services/storage.service.js';
+import { processAndStoreImage, storeRawImage } from '../../services/storage.service.js';
 import { logAdminAction } from '../../middleware/audit.js';
 
 /**
@@ -198,6 +198,22 @@ export async function uploadImages(req, res, next) {
     );
 
     return apiSuccess(res, uploaded, 'Images uploaded and processed successfully.');
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function uploadCategoryImage(req, res, next) {
+  try {
+    if (!req.file) {
+      return apiSuccess(res, null, 'No image uploaded');
+    }
+
+    const uploaded = await storeRawImage(
+      req.file.buffer,
+      req.file.detectedMime || req.file.mimetype
+    );
+    return apiSuccess(res, uploaded, 'Category image uploaded successfully.');
   } catch (error) {
     next(error);
   }

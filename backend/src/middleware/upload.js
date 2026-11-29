@@ -5,25 +5,31 @@ import { apiError } from '../utils/response.js';
 // Allowed MIME types and extensions
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 export const MAX_IMAGE_FILE_SIZE_BYTES = Math.round(3.5 * 1024 * 1024); // 3.5 MB (safe under Vercel's 4.5 MB limit)
+export const MAX_CATEGORY_IMAGE_BYTES = 4 * 1024 * 1024; // 4 MB max for single raw category upload
 
 const storage = multer.memoryStorage();
 
-export const upload = multer({
-  storage,
-  limits: {
-    fileSize: MAX_IMAGE_FILE_SIZE_BYTES,
-    files: 8, // max 8 images per upload
-  },
-  fileFilter: (_req, file, cb) => {
-    if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
-      const error = new Error('Invalid file format. Only JPEG, PNG, and WebP images are permitted.');
-      error.statusCode = 400;
-      error.errorCode = 'INVALID_FILE_TYPE';
-      return cb(error, false);
-    }
-    cb(null, true);
-  },
-});
+function createImageUploader(maxBytes, maxFiles) {
+  return multer({
+    storage,
+    limits: {
+      fileSize: maxBytes,
+      files: maxFiles,
+    },
+    fileFilter: (_req, file, cb) => {
+      if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
+        const error = new Error('Invalid file format. Only JPEG, PNG, and WebP images are permitted.');
+        error.statusCode = 400;
+        error.errorCode = 'INVALID_FILE_TYPE';
+        return cb(error, false);
+      }
+      cb(null, true);
+    },
+  });
+}
+
+export const upload = createImageUploader(MAX_IMAGE_FILE_SIZE_BYTES, 8);
+export const categoryUpload = createImageUploader(MAX_CATEGORY_IMAGE_BYTES, 1);
 
 /**
  * Validates real magic numbers (file signature) of uploaded files in memory
@@ -45,20 +51,26 @@ export async function validateImageMagicBytes(req, res, next) {
         'INVALID_FILE_SIGNATURE'
       );
     }
+    file.detectedMime = detected.mime;
   }
 
   next();
 }
 
-export function handleUploadErrors(err, req, res, next) {
-  if (err instanceof multer.MulterError) {
-    if (err.code === 'LIMIT_FILE_SIZE') {
-      return apiError(res, 'File too large. Maximum size is 3.5MB.', 400, 'FILE_TOO_LARGE');
+export function createUploadErrorHandler(maxLabel = '3.5MB') {
+  return function uploadErrorHandler(err, _req, res, next) {
+    if (err instanceof multer.MulterError) {
+      if (err.code === 'LIMIT_FILE_SIZE') {
+        return apiError(res, `File too large. Maximum size is ${maxLabel}.`, 400, 'FILE_TOO_LARGE');
+      }
+      if (err.code === 'LIMIT_FILE_COUNT') {
+        return apiError(res, 'Too many files uploaded.', 400, 'TOO_MANY_FILES');
+      }
+      return apiError(res, err.message, 400, 'UPLOAD_ERROR');
     }
-    if (err.code === 'LIMIT_FILE_COUNT') {
-      return apiError(res, 'Too many files. Maximum is 8 files at once.', 400, 'TOO_MANY_FILES');
-    }
-    return apiError(res, err.message, 400, 'UPLOAD_ERROR');
-  }
-  next(err);
+    next(err);
+  };
 }
+
+export const handleUploadErrors = createUploadErrorHandler('3.5MB');
+export const handleCategoryUploadErrors = createUploadErrorHandler('4MB');
