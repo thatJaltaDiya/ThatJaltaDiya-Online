@@ -80,7 +80,14 @@ export function ReturnPolicy() {
               📹 Mandatory: Parcel Opening Video
             </h2>
             <p>
-              For any claim (such as receiving a damaged, defective, or incorrect item), a clear parcel opening video is mandatory.
+              For any claim (such as receiving a damaged, defective, or incorrect item), a clear parcel opening video is mandatory and must be sent to our email at{' '}
+              <a
+                href="mailto:thatjaltadiya@gmail.com"
+                className="font-bold text-accent underline hover:text-primary transition-colors"
+              >
+                thatjaltadiya@gmail.com
+              </a>
+              .
             </p>
             <p>
               The video must be continuous (no cuts or pauses) and must show:
