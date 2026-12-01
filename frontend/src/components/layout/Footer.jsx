@@ -53,6 +53,11 @@ export function Footer() {
                 Terms of Service
               </Link>
             </li>
+            <li>
+              <Link to="/return-policy" className="hover:text-accent transition-colors">
+                Return and Refund Policy
+              </Link>
+            </li>
           </ul>
         </div>
       </div>

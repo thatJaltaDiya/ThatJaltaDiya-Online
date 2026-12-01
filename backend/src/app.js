@@ -225,7 +225,7 @@ app.get("/sitemap.xml", sitemapLimiter, async (_req, res, next) => {
       "/contact",
       "/faq",
       "/shipping-policy",
-      "/replacement-policy",
+      "/return-policy",
       "/privacy-policy",
       "/terms",
     ];
