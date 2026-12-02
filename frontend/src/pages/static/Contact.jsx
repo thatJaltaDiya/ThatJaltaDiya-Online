@@ -63,21 +63,27 @@ export function Contact() {
               </div>
             )}
 
-            {settings.instagramHandle && (
-              <div className="flex items-start gap-5">
-                <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center shrink-0 mt-0.5">
-                  <Instagram className="w-6 h-6 text-accent" />
-                </div>
-                <div className="space-y-1">
-                  <span className="block font-bold text-primary text-base sm:text-lg">
-                    Instagram
-                  </span>
-                  <span className="text-primary text-sm sm:text-base font-semibold block">
-                    {settings.instagramHandle}
-                  </span>
-                </div>
+            <div className="flex items-start gap-5">
+              <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center shrink-0 mt-0.5">
+                <Instagram className="w-6 h-6 text-accent" />
               </div>
-            )}
+              <div className="space-y-1 min-w-0">
+                <span className="block font-bold text-primary text-base sm:text-lg">
+                  Instagram
+                </span>
+                <p className="text-primary/80 text-xs sm:text-sm font-medium">
+                  Visit our Instagram for more products &amp; latest creations:
+                </p>
+                <a
+                  href="https://www.instagram.com/thatjaltadiya/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-accent text-sm sm:text-base font-bold underline hover:text-primary transition-colors break-all"
+                >
+                  @thatjaltadiya
+                </a>
+              </div>
+            </div>
 
             {settings.storeAddress && (
               <div className="flex items-start gap-5">

@@ -41,7 +41,6 @@ export function AdminSettings() {
     storeTagline: '',
     supportEmail: '',
     supportPhone: '',
-    instagramHandle: '',
     storeAddress: '',
     returnPolicyText: '',
     shippingPolicyText: '',
@@ -105,7 +104,6 @@ export function AdminSettings() {
           storeTagline: (settings.storeTagline || '').trim(),
           supportEmail: (settings.supportEmail || '').trim(),
           supportPhone: (settings.supportPhone || '').trim(),
-          instagramHandle: (settings.instagramHandle || '').trim(),
           storeAddress: (settings.storeAddress || '').trim(),
         },
       },
@@ -185,12 +183,6 @@ export function AdminSettings() {
               value={settings.supportPhone || ''}
               onChange={(e) => setSettings({ ...settings, supportPhone: e.target.value })}
               placeholder="+91 98765 43210"
-            />
-            <Input
-              label="Instagram Handle"
-              value={settings.instagramHandle || ''}
-              onChange={(e) => setSettings({ ...settings, instagramHandle: e.target.value })}
-              placeholder="@thatjaltadiya"
             />
           </div>
           <Input

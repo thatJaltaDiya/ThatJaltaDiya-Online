@@ -8,6 +8,7 @@ import { SiteSettingsProvider } from '../context/SiteSettingsContext.jsx';
 import { Home } from '../pages/Home.jsx';
 import { AdminSettings } from '../pages/admin/AdminSettings.jsx';
 import { ReturnPolicy } from '../pages/static/ReturnPolicy.jsx';
+import { Contact } from '../pages/static/Contact.jsx';
 import { api } from '../services/api.js';
 
 vi.mock('../services/api.js', () => ({
@@ -122,6 +123,7 @@ describe('Home Search Console & Admin Store/Policy Settings', () => {
             <SiteSettingsProvider>
               <AdminSettings />
               <ReturnPolicy />
+              <Contact />
             </SiteSettingsProvider>
           </ToastProvider>
         </MemoryRouter>
@@ -129,6 +131,9 @@ describe('Home Search Console & Admin Store/Policy Settings', () => {
     );
 
     expect(await screen.findByText('My custom return policy rule.')).toBeInTheDocument();
+    expect(screen.queryByLabelText(/instagram handle/i)).not.toBeInTheDocument();
+    const instaLink = screen.getByRole('link', { name: /@thatjaltadiya/i });
+    expect(instaLink).toHaveAttribute('href', 'https://www.instagram.com/thatjaltadiya/');
 
     const storeNameInput = screen.getByLabelText(/store name/i);
     fireEvent.change(storeNameInput, { target: { value: 'Updated Store' } });
