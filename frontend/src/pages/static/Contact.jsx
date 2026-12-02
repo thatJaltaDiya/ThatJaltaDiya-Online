@@ -1,6 +1,6 @@
 import React from "react";
 import { Helmet } from "react-helmet-async";
-import { Mail, Phone, MapPin, Instagram } from "lucide-react";
+import { Mail, MapPin, Instagram, ArrowUpRight } from "lucide-react";
 import { Badge } from "../../components/ui/Badge.jsx";
 import { useSiteSettings } from "../../context/SiteSettingsContext.jsx";
 
@@ -47,43 +47,28 @@ export function Contact() {
               </div>
             </div>
 
-            {settings.supportPhone && (
-              <div className="flex items-start gap-5">
-                <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center shrink-0 mt-0.5">
-                  <Phone className="w-6 h-6 text-accent" />
-                </div>
-                <div className="space-y-1">
-                  <span className="block font-bold text-primary text-base sm:text-lg">
-                    Phone / WhatsApp
-                  </span>
-                  <span className="text-primary text-sm sm:text-base font-semibold block">
-                    {settings.supportPhone}
-                  </span>
-                </div>
+            <a
+              href="https://www.instagram.com/thatjaltadiya/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-start gap-5 p-4 -mx-2 rounded-2xl border-2 border-border/20 bg-white hover:border-accent hover:shadow-pop-sm transition-all cursor-pointer"
+            >
+              <div className="w-12 h-12 rounded-full bg-accent/10 group-hover:bg-accent group-hover:text-white flex items-center justify-center shrink-0 mt-0.5 text-accent transition-colors">
+                <Instagram className="w-6 h-6" />
               </div>
-            )}
-
-            <div className="flex items-start gap-5">
-              <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center shrink-0 mt-0.5">
-                <Instagram className="w-6 h-6 text-accent" />
-              </div>
-              <div className="space-y-1 min-w-0">
+              <div className="space-y-1.5 min-w-0 flex-1">
                 <span className="block font-bold text-primary text-base sm:text-lg">
                   Instagram
                 </span>
                 <p className="text-primary/80 text-xs sm:text-sm font-medium">
                   Visit our Instagram for more products &amp; latest creations:
                 </p>
-                <a
-                  href="https://www.instagram.com/thatjaltadiya/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-accent text-sm sm:text-base font-bold underline hover:text-primary transition-colors break-all"
-                >
-                  @thatjaltadiya
-                </a>
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-accent text-white text-xs sm:text-sm font-bold shadow-pop-sm group-hover:bg-primary transition-colors">
+                  <span>@thatjaltadiya</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </span>
               </div>
-            </div>
+            </a>
 
             {settings.storeAddress && (
               <div className="flex items-start gap-5">
