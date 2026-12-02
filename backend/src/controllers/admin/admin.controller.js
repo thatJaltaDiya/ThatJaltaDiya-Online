@@ -524,7 +524,20 @@ export async function getSettings(req, res, next) {
 
 export async function updateSetting(req, res, next) {
   try {
-    const { key, value, isPublic } = req.body;
+    const { key, value, settings, isPublic } = req.body;
+    if (settings && typeof settings === 'object') {
+      const updated = await siteSettingService.updateSiteSettingsBulk(settings, isPublic);
+      await logAdminAction({
+        adminId: req.user.id,
+        action: 'SETTING_BULK_UPDATE',
+        targetType: 'SiteSetting',
+        targetId: Object.keys(settings).join(',').slice(0, 100),
+        details: { keys: Object.keys(settings) },
+        req,
+      });
+      return apiSuccess(res, updated, 'Settings updated.');
+    }
+
     const setting = await siteSettingService.updateSiteSetting(key, value, isPublic);
     await logAdminAction({
       adminId: req.user.id,

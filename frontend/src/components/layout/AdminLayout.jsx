@@ -5,6 +5,7 @@ import {
   Package,
   Layers,
   ShoppingBag,
+  Settings,
   AlertTriangle,
   LogOut,
   ArrowLeft,
@@ -39,6 +40,7 @@ export function AdminLayout() {
     { label: 'Products', path: '/admin/products', icon: Package },
     { label: 'Categories', path: '/admin/categories', icon: Layers },
     { label: 'Orders', path: '/admin/orders', icon: ShoppingBag },
+    { label: 'Settings', path: '/admin/settings', icon: Settings },
   ];
 
   return (

@@ -1,8 +1,12 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { useSiteSettings } from '../../context/SiteSettingsContext.jsx';
 
 export function Footer() {
   const mark = useRef(null);
+  const { settings } = useSiteSettings();
+  const storeName = settings.storeName || 'That Jalta Diya';
+  const storeTagline = settings.storeTagline || 'Handcrafted candles, bouquets & gifts for every celebration.';
 
   // Size the wordmark to the footer's width, whatever the brand name is.
   useLayoutEffect(() => {
@@ -30,11 +34,11 @@ export function Footer() {
         <div className="md:col-span-6 flex items-center gap-4">
           <img
             src="/logo.jpg"
-            alt="That Jalta Diya"
+            alt={storeName}
             className="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-white/60 object-cover shadow-pop-sm flex-shrink-0"
           />
           <p className="max-w-[22ch] font-sans text-[clamp(1.35rem,2.4vw,2rem)] font-medium leading-[1.1] tracking-[-0.03em] text-white">
-            Handcrafted candles, bouquets &amp; gifts for every celebration.
+            {storeTagline}
           </p>
         </div>
 
@@ -63,7 +67,12 @@ export function Footer() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 py-4 text-xs sm:text-sm text-canvas/50">
-        <p className="tabular-nums">© {new Date().getFullYear()} That Jalta Diya.</p>
+        <p className="tabular-nums">© {new Date().getFullYear()} {storeName}.</p>
+        {(settings.supportEmail || settings.supportPhone) && (
+          <p className="text-xs text-canvas/70">
+            {[settings.supportEmail, settings.supportPhone].filter(Boolean).join(' · ')}
+          </p>
+        )}
       </div>
 
       <p
@@ -72,7 +81,7 @@ export function Footer() {
         className="font-sans font-semibold pointer-events-none mx-auto w-max origin-bottom select-none whitespace-nowrap text-center leading-[0.74] text-canvas/95 tracking-[-0.03em]"
         style={{ marginBottom: '-0.06em' }}
       >
-        That Jalta Diya
+        {storeName}
       </p>
     </footer>
   );

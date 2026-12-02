@@ -4,19 +4,22 @@ import { ShoppingBag, Heart, User, Menu, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useCart } from '../../context/CartContext.jsx';
 import { useWishlist } from '../../context/WishlistContext.jsx';
+import { useSiteSettings } from '../../context/SiteSettingsContext.jsx';
 import { MarqueeStrip } from '../ui/MarqueeStrip.jsx';
 
 export function Navbar() {
   const { user, isAuthenticated, logout, isAdmin, loading, hasSessionHint } = useAuth();
   const { cart } = useCart();
   const { wishlistItems } = useWishlist();
+  const { settings } = useSiteSettings();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const showAuthPlaceholder = loading && hasSessionHint && !isAuthenticated;
+  const storeName = settings.storeName || 'That Jalta Diya';
 
   return (
     <header className="sticky top-0 z-40 bg-canvas border-b-2 border-border">
       {/* Top Announcement Bar */}
-      <MarqueeStrip />
+      <MarqueeStrip text={settings.announcementText || undefined} />
 
       {/* Main Nav Bar */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
@@ -42,7 +45,7 @@ export function Navbar() {
               />
               <div className="flex flex-col">
                 <span className="font-editorial text-base sm:text-xl xl:text-2xl font-black tracking-tight text-primary block leading-tight whitespace-nowrap">
-                  That Jalta Diya
+                  {storeName}
                 </span>
                 <span className="hidden min-[360px]:block text-[8px] sm:text-[9px] uppercase font-bold tracking-wider text-accent leading-none mt-0.5 whitespace-nowrap">
                   Candle Bouquets & Gifts

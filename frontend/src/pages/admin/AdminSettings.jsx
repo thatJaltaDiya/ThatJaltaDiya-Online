@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Settings, AlertTriangle, Trash2, Save, CheckCircle2 } from 'lucide-react';
+import { Settings, AlertTriangle, Trash2, Save, CheckCircle2, Store, FileText } from 'lucide-react';
 import { Card } from '../../components/ui/Card.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
@@ -7,14 +7,46 @@ import { Input } from '../../components/ui/Input.jsx';
 import { Modal } from '../../components/ui/Modal.jsx';
 import { api } from '../../services/api.js';
 import { useToast } from '../../context/ToastContext.jsx';
+import { useSiteSettings } from '../../context/SiteSettingsContext.jsx';
+
+const POLICY_FIELDS = [
+  {
+    key: 'returnPolicyText',
+    label: 'Return & Refund Policy',
+    placeholder: 'Leave blank to use the default Return & Cancellation Policy page, or enter custom policy text here...',
+  },
+  {
+    key: 'shippingPolicyText',
+    label: 'Shipping & Delivery Policy',
+    placeholder: 'Leave blank to use the default Shipping Policy page, or enter custom shipping terms here...',
+  },
+  {
+    key: 'privacyPolicyText',
+    label: 'Privacy Policy',
+    placeholder: 'Leave blank to use the default Privacy Policy page, or enter custom privacy terms here...',
+  },
+  {
+    key: 'termsPolicyText',
+    label: 'Terms of Service',
+    placeholder: 'Leave blank to use the default Terms of Service page, or enter custom terms here...',
+  },
+];
 
 export function AdminSettings() {
   const [settings, setSettings] = useState({
     shippingFee: 0,
     freeShippingThreshold: 0,
     announcementText: '',
+    storeName: 'That Jalta Diya',
+    storeTagline: '',
     supportEmail: '',
     supportPhone: '',
+    instagramHandle: '',
+    storeAddress: '',
+    returnPolicyText: '',
+    shippingPolicyText: '',
+    privacyPolicyText: '',
+    termsPolicyText: '',
   });
   const [demoStatus, setDemoStatus] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -22,6 +54,7 @@ export function AdminSettings() {
   const [cleanupModalOpen, setCleanupModalOpen] = useState(false);
   const [cleaningUp, setCleaningUp] = useState(false);
   const { showToast } = useToast();
+  const { refreshSettings } = useSiteSettings();
 
   const loadData = async () => {
     try {
@@ -30,7 +63,7 @@ export function AdminSettings() {
         api.get('/admin/demo-status'),
       ]);
       if (settingsRes.success) {
-        setSettings(settingsRes.data);
+        setSettings((prev) => ({ ...prev, ...settingsRes.data }));
       }
       if (demoRes.success) {
         setDemoStatus(demoRes.data);
@@ -46,18 +79,53 @@ export function AdminSettings() {
     loadData();
   }, []);
 
-  const handleSaveSetting = async (key, value) => {
+  const saveSettingsPayload = async (payload, successMessage = 'Setting saved!') => {
     setSaving(true);
     try {
-      const res = await api.patch('/admin/settings', { key, value });
+      const res = await api.patch('/admin/settings', payload);
       if (res.success) {
-        showToast({ type: 'success', message: 'Setting saved!' });
+        await refreshSettings();
+        showToast({ type: 'success', message: successMessage });
       }
     } catch (err) {
       showToast({ type: 'error', message: err.message || 'Save failed' });
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleSaveSetting = (key, value) => saveSettingsPayload({ key, value }, 'Setting saved!');
+
+  const handleSaveStoreDetails = (e) => {
+    e.preventDefault();
+    saveSettingsPayload(
+      {
+        settings: {
+          storeName: (settings.storeName || '').trim() || 'That Jalta Diya',
+          storeTagline: (settings.storeTagline || '').trim(),
+          supportEmail: (settings.supportEmail || '').trim(),
+          supportPhone: (settings.supportPhone || '').trim(),
+          instagramHandle: (settings.instagramHandle || '').trim(),
+          storeAddress: (settings.storeAddress || '').trim(),
+        },
+      },
+      'Store details updated!'
+    );
+  };
+
+  const handleSavePolicies = (e) => {
+    e.preventDefault();
+    saveSettingsPayload(
+      {
+        settings: {
+          returnPolicyText: settings.returnPolicyText || '',
+          shippingPolicyText: settings.shippingPolicyText || '',
+          privacyPolicyText: settings.privacyPolicyText || '',
+          termsPolicyText: settings.termsPolicyText || '',
+        },
+      },
+      'Store policies updated!'
+    );
   };
 
   const handleDeleteDemoData = async () => {
@@ -83,11 +151,109 @@ export function AdminSettings() {
     <div className="space-y-8 max-w-4xl">
       <div>
         <Badge variant="butter" tilt={true} className="mb-2">CONFIGURATION</Badge>
-        <h1 className="font-editorial text-3xl font-extrabold text-primary">
-          Site Settings & Danger Zone
+        <h1 className="font-editorial text-2xl sm:text-3xl font-extrabold text-primary">
+          Store Settings &amp; Policies
         </h1>
-        <p className="text-xs text-primary/60">Configure delivery rules, announcement marquee, and demo data.</p>
+        <p className="text-xs text-primary/60">
+          Configure store details, customer policies, delivery rules, announcement marquee, and demo data.
+        </p>
       </div>
+
+      {/* Store Details */}
+      <Card className="p-4 sm:p-6 bg-white space-y-4">
+        <div className="flex items-center gap-2">
+          <Store className="w-5 h-5 text-accent" />
+          <h3 className="font-editorial text-lg font-bold text-primary">Store Details</h3>
+        </div>
+        <form onSubmit={handleSaveStoreDetails} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              label="Store Name"
+              value={settings.storeName || ''}
+              onChange={(e) => setSettings({ ...settings, storeName: e.target.value })}
+              placeholder="That Jalta Diya"
+            />
+            <Input
+              label="Support Email"
+              type="email"
+              value={settings.supportEmail || ''}
+              onChange={(e) => setSettings({ ...settings, supportEmail: e.target.value })}
+              placeholder="thatjaltadiya@gmail.com"
+            />
+            <Input
+              label="Support Phone / WhatsApp"
+              value={settings.supportPhone || ''}
+              onChange={(e) => setSettings({ ...settings, supportPhone: e.target.value })}
+              placeholder="+91 98765 43210"
+            />
+            <Input
+              label="Instagram Handle"
+              value={settings.instagramHandle || ''}
+              onChange={(e) => setSettings({ ...settings, instagramHandle: e.target.value })}
+              placeholder="@thatjaltadiya"
+            />
+          </div>
+          <Input
+            label="Store Tagline"
+            value={settings.storeTagline || ''}
+            onChange={(e) => setSettings({ ...settings, storeTagline: e.target.value })}
+            placeholder="Handcrafted candles, bouquets & gifts for every celebration."
+          />
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-primary mb-1.5">
+              Store / Studio Address (Optional)
+            </label>
+            <textarea
+              rows={2}
+              value={settings.storeAddress || ''}
+              onChange={(e) => setSettings({ ...settings, storeAddress: e.target.value })}
+              className="w-full p-3 rounded-xl border border-border/30 text-xs font-medium outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/10 shadow-sm"
+              placeholder="Shown on the Contact page if provided"
+            />
+          </div>
+          <Button type="submit" size="sm" variant="accent" isLoading={saving}>
+            <Save className="w-3.5 h-3.5 mr-1.5" />
+            <span>Save Store Details</span>
+          </Button>
+        </form>
+      </Card>
+
+      {/* Store Policies */}
+      <Card className="p-4 sm:p-6 bg-white space-y-4">
+        <div className="flex items-center gap-2">
+          <FileText className="w-5 h-5 text-accent" />
+          <div>
+            <h3 className="font-editorial text-lg font-bold text-primary">Store Policies</h3>
+            <p className="text-[11px] text-primary/60 font-medium">
+              Leave a field blank to keep the built-in default policy page, or enter custom text to override it live.
+            </p>
+          </div>
+        </div>
+        <form onSubmit={handleSavePolicies} className="space-y-4">
+          {POLICY_FIELDS.map((field) => (
+            <div key={field.key}>
+              <label
+                htmlFor={`policy-${field.key}`}
+                className="block text-xs font-bold uppercase tracking-wider text-primary mb-1.5"
+              >
+                {field.label}
+              </label>
+              <textarea
+                id={`policy-${field.key}`}
+                rows={4}
+                value={settings[field.key] || ''}
+                onChange={(e) => setSettings({ ...settings, [field.key]: e.target.value })}
+                className="w-full p-3 rounded-xl border border-border/30 text-xs font-medium outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/10 shadow-sm"
+                placeholder={field.placeholder}
+              />
+            </div>
+          ))}
+          <Button type="submit" size="sm" variant="accent" isLoading={saving}>
+            <Save className="w-3.5 h-3.5 mr-1.5" />
+            <span>Save Policies</span>
+          </Button>
+        </form>
+      </Card>
 
       {/* Shipping & Delivery Configuration */}
       <Card className="p-6 bg-white space-y-4">

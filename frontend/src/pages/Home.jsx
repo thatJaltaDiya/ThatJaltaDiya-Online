@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Sparkles, ArrowRight, Heart, ShoppingBag, ShieldCheck, Truck, Gift, Loader2 } from 'lucide-react';
+import { Sparkles, ArrowRight, Heart, ShoppingBag, ShieldCheck, Truck, Gift, Loader2, Search, X } from 'lucide-react';
 import { Button } from '../components/ui/Button.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Card } from '../components/ui/Card.jsx';
@@ -16,9 +16,62 @@ export function Home() {
   const [featuredProducts, setFeaturedProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [searching, setSearching] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchBoxRef = useRef(null);
+  const navigate = useNavigate();
   const { isAdmin } = useAuth();
   const { addToCart, isAddingToCart } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target)) {
+        setSearchOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (trimmed.length < 2) {
+      setSearchResults([]);
+      setSearching(false);
+      return;
+    }
+
+    let active = true;
+    const timer = setTimeout(async () => {
+      setSearching(true);
+      try {
+        const res = await api.get(`/products?search=${encodeURIComponent(trimmed)}&limit=5`);
+        if (active && res?.success && Array.isArray(res.data)) {
+          setSearchResults(res.data);
+          setSearchOpen(true);
+        }
+      } catch {
+        if (active) setSearchResults([]);
+      } finally {
+        if (active) setSearching(false);
+      }
+    }, 300);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [searchQuery]);
+
+  const handleHomeSearchSubmit = (e) => {
+    e.preventDefault();
+    const trimmed = searchQuery.trim();
+    setSearchOpen(false);
+    navigate(trimmed ? `/shop?search=${encodeURIComponent(trimmed)}` : '/shop');
+  };
 
   useEffect(() => {
     async function loadHomeData() {
@@ -86,6 +139,98 @@ export function Home() {
                     View Candle Bouquets
                   </Button>
                 </Link>
+              </div>
+
+              {/* Search Console */}
+              <div ref={searchBoxRef} className="relative max-w-xl mx-auto lg:mx-0 pt-2">
+                <form
+                  onSubmit={handleHomeSearchSubmit}
+                  role="search"
+                  aria-label="Search store products"
+                  className="flex items-center gap-2 p-1.5 rounded-full bg-white border-2 border-border shadow-pop-sm focus-within:ring-2 focus-within:ring-accent/30"
+                >
+                  <Search className="w-4 h-4 text-primary/50 ml-3 flex-shrink-0" />
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      if (!searchOpen) setSearchOpen(true);
+                    }}
+                    onFocus={() => {
+                      if (searchQuery.trim().length >= 2) setSearchOpen(true);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') setSearchOpen(false);
+                    }}
+                    placeholder="Search candle bouquets, scented candles, gifts..."
+                    aria-label="Search products"
+                    className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm font-medium text-primary placeholder:text-primary/45 outline-none py-2"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setSearchResults([]);
+                        setSearchOpen(false);
+                      }}
+                      className="p-1.5 rounded-full text-primary/50 hover:text-primary hover:bg-surface"
+                      aria-label="Clear search"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                  <Button type="submit" variant="primary" size="sm" className="min-h-[38px] px-4 flex-shrink-0">
+                    Search
+                  </Button>
+                </form>
+
+                {searchOpen && searchQuery.trim().length >= 2 && (
+                  <div className="absolute left-0 right-0 mt-2 bg-white border-2 border-border rounded-2xl shadow-pop-lg z-30 overflow-hidden text-left">
+                    {searching ? (
+                      <div className="p-4 flex items-center gap-2 text-xs font-bold text-primary/70">
+                        <Loader2 className="w-4 h-4 animate-spin text-accent" />
+                        <span>Searching catalog...</span>
+                      </div>
+                    ) : searchResults.length === 0 ? (
+                      <div className="p-4 text-xs font-medium text-primary/70">
+                        No products matching &ldquo;{searchQuery.trim()}&rdquo;.
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-border/10">
+                        {searchResults.map((item) => (
+                          <Link
+                            key={item.id}
+                            to={`/product/${item.slug}`}
+                            onClick={() => setSearchOpen(false)}
+                            className="flex items-center gap-3 p-3 hover:bg-surface transition-colors"
+                          >
+                            <img
+                              src={item.images?.[0]?.url || '/uploads/placeholder.webp'}
+                              alt={item.name}
+                              className="w-10 h-10 rounded-lg border border-border/30 object-cover flex-shrink-0 bg-surface"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="text-xs sm:text-sm font-bold text-primary truncate">{item.name}</div>
+                              <div className="text-[11px] text-primary/60 truncate">{item.category?.name || 'Gifts'}</div>
+                            </div>
+                            <span className="font-editorial text-sm font-black text-accent flex-shrink-0">
+                              ₹{(item.price / 100).toFixed(0)}
+                            </span>
+                          </Link>
+                        ))}
+                        <Link
+                          to={`/shop?search=${encodeURIComponent(searchQuery.trim())}`}
+                          onClick={() => setSearchOpen(false)}
+                          className="block p-2.5 text-center text-xs font-bold text-accent bg-surface/60 hover:bg-surface"
+                        >
+                          View all results for &ldquo;{searchQuery.trim()}&rdquo; →
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Trust Metric Chips */}

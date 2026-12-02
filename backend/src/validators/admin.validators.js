@@ -90,8 +90,14 @@ export const createCouponAdminSchema = z.object({
 
 export const updateCouponAdminSchema = createCouponAdminSchema.partial().strict();
 
-export const updateSiteSettingAdminSchema = z.object({
-  key: z.string().min(2).max(100),
-  value: z.any(),
-  isPublic: z.boolean().optional().default(true),
-}).strict();
+export const updateSiteSettingAdminSchema = z.union([
+  z.object({
+    key: z.string().min(2).max(100),
+    value: z.any(),
+    isPublic: z.boolean().optional().default(true),
+  }).strict(),
+  z.object({
+    settings: z.record(z.string().min(2).max(100), z.any()),
+    isPublic: z.boolean().optional().default(true),
+  }).strict(),
+]);

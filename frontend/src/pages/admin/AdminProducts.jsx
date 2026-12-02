@@ -244,9 +244,6 @@ export function AdminProducts() {
           <h1 className="font-editorial text-2xl sm:text-3xl font-extrabold text-primary">
             Products ({products.length})
           </h1>
-          <p className="text-xs text-primary/60">
-            Easily replace demo items with your real candle photos and prices.
-          </p>
         </div>
 
         <Button variant="accent" size="sm" onClick={handleOpenCreate} className="w-full sm:w-auto">
