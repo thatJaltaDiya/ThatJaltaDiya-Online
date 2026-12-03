@@ -1,6 +1,6 @@
 import React from "react";
 import { Helmet } from "react-helmet-async";
-import { Mail, MapPin, Instagram, ArrowUpRight } from "lucide-react";
+import { Mail, Phone, MapPin, Instagram, ArrowUpRight } from "lucide-react";
 import { Badge } from "../../components/ui/Badge.jsx";
 import { useSiteSettings } from "../../context/SiteSettingsContext.jsx";
 
@@ -8,6 +8,7 @@ export function Contact() {
   const { settings } = useSiteSettings();
   const storeName = settings.storeName || "That Jalta Diya";
   const supportEmail = settings.supportEmail || "thatjaltadiya@gmail.com";
+  const supportPhone = (settings.supportPhone || "").trim() || "7488040540";
 
   return (
     <>
@@ -43,6 +44,23 @@ export function Contact() {
                   className="text-primary text-base sm:text-lg font-semibold block break-all hover:text-accent transition-colors"
                 >
                   {supportEmail}
+                </a>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-5">
+              <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center shrink-0 mt-0.5">
+                <Phone className="w-6 h-6 text-accent" />
+              </div>
+              <div className="space-y-1 min-w-0">
+                <span className="block font-bold text-primary text-lg sm:text-xl">
+                  Phone / WhatsApp
+                </span>
+                <a
+                  href={`tel:${supportPhone.replace(/[^+\d]/g, "")}`}
+                  className="text-primary text-base sm:text-lg font-semibold block break-all hover:text-accent transition-colors"
+                >
+                  {supportPhone}
                 </a>
               </div>
             </div>

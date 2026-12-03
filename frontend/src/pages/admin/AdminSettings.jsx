@@ -182,7 +182,7 @@ export function AdminSettings() {
               label="Support Phone / WhatsApp"
               value={settings.supportPhone || ''}
               onChange={(e) => setSettings({ ...settings, supportPhone: e.target.value })}
-              placeholder="+91 98765 43210"
+              placeholder="7488040540"
             />
           </div>
           <Input

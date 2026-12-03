@@ -9,7 +9,7 @@ export const DEFAULT_SITE_SETTINGS = {
   storeName: 'That Jalta Diya',
   storeTagline: 'Handcrafted candles, bouquets & gifts for every celebration.',
   supportEmail: 'thatjaltadiya@gmail.com',
-  supportPhone: '+91 98765 43210',
+  supportPhone: '7488040540',
   storeAddress: '',
   instagramHandle: '@thatjaltadiya',
   returnPolicyText: '',
