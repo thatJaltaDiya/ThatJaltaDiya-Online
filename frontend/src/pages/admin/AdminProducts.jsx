@@ -72,6 +72,12 @@ export function AdminProducts() {
     loadData();
   }, [search, selectedCategory]);
 
+  // Sync default category if categories finish loading after the create modal is opened
+  useEffect(() => {
+    if (!modalOpen || editingProduct || categories.length === 0) return;
+    setForm((prev) => (prev.categoryId ? prev : { ...prev, categoryId: categories[0].id }));
+  }, [modalOpen, editingProduct, categories]);
+
   const handleOpenCreate = () => {
     setEditingProduct(null);
     setForm({
@@ -174,14 +180,23 @@ export function AdminProducts() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name || !form.price || !form.categoryId) {
-      showToast({ type: 'error', message: 'Name, price, and category are required.' });
+    const trimmedName = (form.name || '').trim();
+    const resolvedCategoryId = form.categoryId || (!editingProduct ? categories[0]?.id : '') || '';
+    if (!trimmedName || !form.price || !resolvedCategoryId) {
+      showToast({
+        type: 'error',
+        message: !resolvedCategoryId && categories.length === 0
+          ? 'Please create a category first before adding a product.'
+          : 'Name, price, and category are required.',
+      });
       return;
     }
 
     setSubmitting(true);
     const payload = {
       ...form,
+      name: trimmedName,
+      categoryId: resolvedCategoryId,
       price: Math.round(Number(form.price) * 100),
       compareAtPrice: form.compareAtPrice ? Math.round(Number(form.compareAtPrice) * 100) : null,
       stock: Number(form.stock) || 0,
@@ -371,19 +386,26 @@ export function AdminProducts() {
             required
             placeholder="e.g. Lavender Blossom Candle Bouquet"
             value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
           />
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-primary mb-1.5">
+            <label
+              htmlFor="product-category-select"
+              className="block text-xs font-bold uppercase tracking-wider text-primary mb-1.5"
+            >
               Category *
             </label>
             <select
+              id="product-category-select"
               required
               value={form.categoryId}
-              onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
+              onChange={(e) => setForm((prev) => ({ ...prev, categoryId: e.target.value }))}
               className="w-full px-3 py-2 min-h-[44px] bg-white rounded-xl border-2 border-border text-xs font-bold outline-none"
             >
+              <option value="" disabled>
+                {categories.length === 0 ? 'No categories available — create one first' : 'Select a category'}
+              </option>
               {categories.map(c => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
@@ -397,21 +419,21 @@ export function AdminProducts() {
               required
               placeholder="999"
               value={form.price}
-              onChange={(e) => setForm({ ...form, price: e.target.value })}
+              onChange={(e) => setForm((prev) => ({ ...prev, price: e.target.value }))}
             />
             <Input
               label="Compare-at Price (₹)"
               type="number"
               placeholder="1299"
               value={form.compareAtPrice}
-              onChange={(e) => setForm({ ...form, compareAtPrice: e.target.value })}
+              onChange={(e) => setForm((prev) => ({ ...prev, compareAtPrice: e.target.value }))}
             />
             <Input
               label="Stock Units *"
               type="number"
               required
               value={form.stock}
-              onChange={(e) => setForm({ ...form, stock: e.target.value })}
+              onChange={(e) => setForm((prev) => ({ ...prev, stock: e.target.value }))}
             />
           </div>
 
