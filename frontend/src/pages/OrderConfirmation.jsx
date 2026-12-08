@@ -1,7 +1,7 @@
 import React from 'react';
 import { useParams, useLocation, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { CheckCircle2, Package, ArrowRight, Sparkles } from 'lucide-react';
+import { CheckCircle2, Package, ArrowRight } from 'lucide-react';
 import { Button } from '../components/ui/Button.jsx';
 import { Card } from '../components/ui/Card.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
@@ -24,7 +24,7 @@ export function OrderConfirmation() {
 
         <Badge variant="butter" tilt={true} className="mb-3">ORDER RECEIVED</Badge>
         <h1 className="font-editorial text-3xl sm:text-5xl font-extrabold text-primary mb-3">
-          Thank You For Your Order! 🎉
+          Thank You For Your Order!
         </h1>
         <p className="text-base text-primary/80 font-medium max-w-lg mx-auto mb-8">
           Your artisanal candles are being handcrafted with love. We have dispatched a confirmation email to your inbox.

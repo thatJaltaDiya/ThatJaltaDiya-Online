@@ -7,6 +7,7 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import { CartProvider } from './context/CartContext.jsx';
 import { WishlistProvider } from './context/WishlistContext.jsx';
 import { SiteSettingsProvider } from './context/SiteSettingsContext.jsx';
+import { CategoriesProvider } from './context/CategoriesContext.jsx';
 import { ScrollToTop } from './components/ScrollToTop.jsx';
 import App from './App.jsx';
 import './index.css';
@@ -17,15 +18,17 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <BrowserRouter>
         <ToastProvider>
           <SiteSettingsProvider>
-            <AuthProvider>
-              <CartProvider>
-                <WishlistProvider>
-                  <ScrollToTop>
-                    <App />
-                  </ScrollToTop>
-                </WishlistProvider>
-              </CartProvider>
-            </AuthProvider>
+            <CategoriesProvider>
+              <AuthProvider>
+                <CartProvider>
+                  <WishlistProvider>
+                    <ScrollToTop>
+                      <App />
+                    </ScrollToTop>
+                  </WishlistProvider>
+                </CartProvider>
+              </AuthProvider>
+            </CategoriesProvider>
           </SiteSettingsProvider>
         </ToastProvider>
       </BrowserRouter>

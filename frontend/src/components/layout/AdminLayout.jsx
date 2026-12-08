@@ -138,14 +138,10 @@ export function AdminLayout() {
               );
             })}
           </nav>
-
-          <div className="hidden md:block pt-6 mt-6 border-t border-border/10 text-[11px] text-primary/60 text-center">
-            Single Admin Engine v1.0
-          </div>
         </aside>
 
         {/* Dynamic Outlet Page Content */}
-        <main className="flex-1 p-3.5 sm:p-6 md:p-8 max-w-7xl overflow-x-hidden">
+        <main className="flex-1 min-w-0 p-3.5 sm:p-6 md:p-8 max-w-7xl">
           <Outlet context={{ demoStatus, refreshDemoStatus: () => {} }} />
         </main>
       </div>

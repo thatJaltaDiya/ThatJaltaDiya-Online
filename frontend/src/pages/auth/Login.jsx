@@ -30,7 +30,7 @@ export function Login() {
     setLoading(true);
     try {
       const authData = await login(email, password);
-      showToast({ type: 'success', message: 'Welcome back to That Jalta Diya! ✨' });
+      showToast({ type: 'success', message: 'Welcome back to That Jalta Diya!' });
       if (authData?.user?.role === 'ADMIN') {
         navigate('/admin');
       } else {

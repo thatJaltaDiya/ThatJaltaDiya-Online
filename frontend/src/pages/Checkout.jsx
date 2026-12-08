@@ -192,7 +192,7 @@ export function Checkout() {
                 });
                 if (verifyRes.success) {
                   clearCartState();
-                  showToast({ type: 'success', message: 'Payment verified & order confirmed! ✨' });
+                  showToast({ type: 'success', message: 'Payment verified & order confirmed!' });
                   navigate(`/order-confirmation/${orderNumber}`, { state: { order: verifyRes.data } });
                 }
               } catch (verifyErr) {
@@ -213,7 +213,7 @@ export function Checkout() {
         }
 
         clearCartState();
-        showToast({ type: 'success', message: 'Order placed successfully! ✨' });
+        showToast({ type: 'success', message: 'Order placed successfully!' });
         navigate(`/order-confirmation/${res.data.orderNumber}`, { state: { order: res.data } });
       }
     } catch (err) {
@@ -250,7 +250,7 @@ export function Checkout() {
         {!user?.isEmailVerified && (
           <div className="mb-6 p-3.5 sm:p-4 rounded-xl border-2 border-accent bg-red-50 text-red-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-bold">
             <span className="break-words">
-              ⚠️ Your email ({user?.email}) is not verified yet. Verification is required before placing an order.
+              Your email ({user?.email}) is not verified yet. Verification is required before placing an order.
             </span>
             <Link to="/account" className="underline text-accent whitespace-nowrap">Verify Now</Link>
           </div>

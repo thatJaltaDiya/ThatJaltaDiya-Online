@@ -107,33 +107,38 @@ export function AdminOrders() {
 
       {/* Orders Table */}
       <Card className="p-0 overflow-hidden bg-white">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-xs font-medium">
+        <div className="overflow-x-auto w-full">
+          <table className="w-full text-left text-xs font-medium">
             <thead className="bg-surface border-b-2 border-border text-primary/70 uppercase tracking-wider text-[10px]">
               <tr>
-                <th className="py-3 px-4">Order #</th>
-                <th className="py-3 px-4">Date</th>
-                <th className="py-3 px-4">Customer</th>
-                <th className="py-3 px-4">Items</th>
-                <th className="py-3 px-4">Total</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Action</th>
+                <th className="py-3 px-3 whitespace-nowrap">Order #</th>
+                <th className="py-3 px-3 whitespace-nowrap">Date</th>
+                <th className="py-3 px-3">Customer</th>
+                <th className="py-3 px-3 whitespace-nowrap">Items</th>
+                <th className="py-3 px-3 whitespace-nowrap">Total</th>
+                <th className="py-3 px-3 whitespace-nowrap">Status</th>
+                <th className="py-3 px-3 text-right whitespace-nowrap">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/10">
               {orders.map(order => (
                 <tr key={order.id} className="hover:bg-surface/50 transition-colors">
-                  <td className="py-3.5 px-4 font-mono font-bold text-primary">#{order.orderNumber}</td>
-                  <td className="py-3.5 px-4 text-primary/60">
+                  <td className="py-3 px-3 font-mono font-bold text-primary whitespace-nowrap">#{order.orderNumber}</td>
+                  <td className="py-3 px-3 text-primary/60 whitespace-nowrap">
                     {new Date(order.createdAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}
                   </td>
-                  <td className="py-3.5 px-4">
-                    <div className="font-bold text-primary">{order.user?.name || 'Customer'}</div>
-                    <div className="text-[10px] text-primary/50">{order.user?.email}</div>
+                  <td className="py-3 px-3 max-w-[180px]">
+                    <div className="font-bold text-primary truncate">{order.user?.name || 'Customer'}</div>
+                    <div className="text-[10px] text-primary/50 truncate">{order.user?.email}</div>
                   </td>
-                  <td className="py-3.5 px-4 font-bold">{order.items?.length || 0} items</td>
-                  <td className="py-3.5 px-4 font-editorial font-bold text-sm">₹{(order.total / 100).toFixed(0)}</td>
-                  <td className="py-3.5 px-4">
+                  <td className="py-3 px-3 font-bold whitespace-nowrap">
+                    {(() => {
+                      const count = order.items?.length || 0;
+                      return `${count} ${count === 1 ? 'item' : 'items'}`;
+                    })()}
+                  </td>
+                  <td className="py-3 px-3 font-editorial font-bold text-sm whitespace-nowrap">₹{(order.total / 100).toFixed(0)}</td>
+                  <td className="py-3 px-3 whitespace-nowrap">
                     <div className="flex flex-col gap-1 items-start">
                       <Badge variant={order.status === 'DELIVERED' ? 'sage' : order.status === 'CANCELLED' ? 'dark' : order.status === 'SHIPPED' ? 'butter' : 'accent'}>
                         {order.status}
@@ -145,7 +150,7 @@ export function AdminOrders() {
                       )}
                     </div>
                   </td>
-                  <td className="py-3.5 px-4 text-right">
+                  <td className="py-3 px-3 text-right whitespace-nowrap">
                     <Button size="sm" variant="outline" onClick={() => handleOpenDetail(order)}>
                       <Eye className="w-3.5 h-3.5 mr-1" />
                       <span>Manage</span>
@@ -183,7 +188,7 @@ export function AdminOrders() {
               </div>
 
               <div className="p-2.5 rounded-lg bg-butter/30 border border-butter text-[11px] font-medium text-primary/80">
-                🌱 <strong>Direct Local Delivery:</strong> Products are handcrafted and delivered directly by our team. No third-party courier agents or tracking numbers are needed.
+                <strong>Direct Local Delivery:</strong> Products are handcrafted and delivered directly by our team. No third-party courier agents or tracking numbers are needed.
               </div>
 
               <div>

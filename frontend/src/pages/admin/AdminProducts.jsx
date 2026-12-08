@@ -294,16 +294,16 @@ export function AdminProducts() {
 
       {/* Product List Table */}
       <Card className="p-0 overflow-hidden bg-white">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[620px] text-left text-xs font-medium">
+        <div className="overflow-x-auto w-full">
+          <table className="w-full text-left text-xs font-medium">
             <thead className="bg-surface border-b-2 border-border text-primary/70 uppercase tracking-wider text-[10px]">
               <tr>
-                <th className="py-3 px-4">Item</th>
-                <th className="py-3 px-4">Category</th>
-                <th className="py-3 px-4">Price</th>
-                <th className="py-3 px-4">Stock</th>
-                <th className="py-3 px-4">Flags</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-3">Item</th>
+                <th className="py-3 px-3">Category</th>
+                <th className="py-3 px-3 whitespace-nowrap">Price</th>
+                <th className="py-3 px-3 whitespace-nowrap">Stock</th>
+                <th className="py-3 px-3 whitespace-nowrap">Flags</th>
+                <th className="py-3 px-3 text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/10">
@@ -311,38 +311,44 @@ export function AdminProducts() {
                 const primaryImg = p.images?.[0]?.url || "/uploads/placeholder.webp";
                 return (
                   <tr key={p.id} className="hover:bg-surface/50 transition-colors">
-                    <td className="py-3 px-4 flex items-center gap-3">
-                      <img src={primaryImg} alt="" className="w-12 h-12 rounded-lg border border-border object-cover bg-surface flex-shrink-0" />
-                      <div>
-                        <div className="font-editorial text-sm font-bold text-primary">{p.name}</div>
-                        {p.isDemo && <Badge variant="butter" className="text-[8px] py-0 px-1.5">DEMO</Badge>}
+                    <td className="py-3 px-3">
+                      <div className="flex items-center gap-2.5 min-w-0 max-w-[220px]">
+                        <img src={primaryImg} alt="" className="w-10 h-10 rounded-lg border border-border object-cover bg-surface flex-shrink-0" />
+                        <div className="min-w-0">
+                          <div className="font-editorial text-sm font-bold text-primary truncate">{p.name}</div>
+                          {p.isDemo && <Badge variant="butter" className="text-[8px] py-0 px-1.5">DEMO</Badge>}
+                        </div>
                       </div>
                     </td>
 
-                    <td className="py-3 px-4 text-xs font-bold text-primary/80">
+                    <td className="py-3 px-3 text-xs font-bold text-primary/80 whitespace-nowrap">
                       {p.category?.name}
                     </td>
 
-                    <td className="py-3 px-4 font-editorial font-bold text-sm">
+                    <td className="py-3 px-3 font-editorial font-bold text-sm whitespace-nowrap">
                       ₹{(p.price / 100).toFixed(0)}
                     </td>
 
-                    <td className="py-3 px-4">
+                    <td className="py-3 px-3 whitespace-nowrap">
                       <Badge variant={p.stock <= 0 ? 'dark' : p.stock <= 5 ? 'accent' : 'sage'}>
                         {p.stock} units
                       </Badge>
                     </td>
 
-                    <td className="py-3 px-4 space-x-1">
-                      {p.isActive ? (
-                        <span className="text-emerald-700 font-bold text-[10px]">Active</span>
-                      ) : (
-                        <span className="text-primary/40 font-bold text-[10px]">Draft</span>
-                      )}
-                      {p.isFeatured && <Badge variant="butter" className="text-[8px]">Featured</Badge>}
+                    <td className="py-3 px-3">
+                      <div className="flex flex-wrap items-center gap-1">
+                        {p.isActive ? (
+                          <span className="text-emerald-700 font-bold text-[10px]">Active</span>
+                        ) : (
+                          <span className="text-primary/40 font-bold text-[10px]">Draft</span>
+                        )}
+                        {p.isFeatured && <Badge variant="butter" className="text-[8px]">Featured</Badge>}
+                        {p.isBestseller && <Badge variant="accent" className="text-[8px]">Bestseller</Badge>}
+                        {p.isNew && <Badge variant="sage" className="text-[8px]">New</Badge>}
+                      </div>
                     </td>
 
-                    <td className="py-3 px-4 text-right space-x-1 whitespace-nowrap">
+                    <td className="py-3 px-3 text-right space-x-1 whitespace-nowrap">
                       <button
                         onClick={() => handleOpenEdit(p)}
                         className="p-1.5 rounded-lg border border-border/40 hover:bg-surface text-primary"
@@ -529,9 +535,17 @@ export function AdminProducts() {
               <input
                 type="checkbox"
                 checked={form.isBestseller}
-                onChange={(e) => setForm({ ...form, isBestseller: e.target.checked })}
+                onChange={(e) => setForm((prev) => ({ ...prev, isBestseller: e.target.checked }))}
               />
               <span>Mark Bestseller</span>
+            </label>
+            <label className="flex items-center gap-2 text-xs font-bold text-primary cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.isNew}
+                onChange={(e) => setForm((prev) => ({ ...prev, isNew: e.target.checked }))}
+              />
+              <span>Mark New</span>
             </label>
           </div>
 

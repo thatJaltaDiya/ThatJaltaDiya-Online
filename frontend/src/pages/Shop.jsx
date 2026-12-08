@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Filter, SlidersHorizontal, Search, Heart, ShoppingBag, X, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { Filter, Search, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '../components/ui/Button.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
-import { Card } from '../components/ui/Card.jsx';
 import { Skeleton } from '../components/ui/Skeleton.jsx';
-import { ShareProductButton } from '../components/ui/ShareProductButton.jsx';
+import { ProductCard } from '../components/ui/ProductCard.jsx';
 import { api } from '../services/api.js';
 import { useCart } from '../context/CartContext.jsx';
 import { useWishlist } from '../context/WishlistContext.jsx';
@@ -83,8 +82,15 @@ export function Shop() {
   return (
     <>
       <Helmet>
-        <title>Shop All Candle Bouquets & Gifts | That Jalta Diya</title>
-        <meta name="description" content="Browse our complete collection of aesthetic candle bouquets, luxury scented soy candles, and curated gift hampers." />
+        <title>
+          {selectedCategory
+            ? `${categories.find(c => c.slug === selectedCategory)?.name || 'Shop'} | That Jalta Diya`
+            : 'That Jalta Diya | Handmade Candles, Crochet & Gifts'}
+        </title>
+        <meta name="description" content="Handmade candles, crochet flowers, miniature bouquets, and gift hampers made in small batches and packed ready to gift." />
+        <meta property="og:title" content="That Jalta Diya | Handmade Candles, Crochet & Gifts" />
+        <meta property="og:description" content="Handmade candles, crochet flowers, miniature bouquets, and gift hampers made in small batches and packed ready to gift." />
+        <meta property="og:image" content="/images/hero-bouquet.jpg" />
       </Helmet>
 
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-10">
@@ -270,101 +276,17 @@ export function Shop() {
               </div>
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
-                {products.map(product => {
-                  const primaryImg = product.images?.[0]?.url || "/uploads/placeholder.webp";
-                  const isItemWishlisted = isWishlisted(product.id);
-                  const hasDiscount = product.compareAtPrice && product.compareAtPrice > product.price;
-
-                  return (
-                    <div
-                      key={product.id}
-                      className="bg-white rounded-2xl p-2.5 sm:p-3 border border-border/20 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between group"
-                    >
-                      <div className="relative">
-                        <Link to={`/product/${product.slug}`} className="block overflow-hidden rounded-xl bg-surface/40 aspect-square relative">
-                          <img
-                            src={primaryImg}
-                            alt={product.name}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                            onError={(e) => {
-                              e.target.onerror = null;
-                              e.target.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Crect width='300' height='300' fill='%23FFF5F7'/%3E%3Ccircle cx='150' cy='140' r='70' fill='%23FFE8A3' stroke='%232D0C1E' stroke-width='3'/%3E%3Ctext x='150' y='240' font-family='sans-serif' font-size='14' font-weight='bold' fill='%232D0C1E' text-anchor='middle'%3E" + encodeURIComponent(product.name.slice(0, 18)) + "%3C/text%3E%3C/svg%3E";
-                            }}
-                          />
-                        </Link>
-
-                        <div className="absolute top-2.5 right-2.5 flex flex-col gap-1.5">
-                          {!isAdmin && (
-                            <button
-                              onClick={() => toggleWishlist(product.id)}
-                              className="w-8 h-8 rounded-full bg-white/95 shadow-sm hover:scale-110 active:scale-95 flex items-center justify-center transition-all border border-border/10"
-                              aria-label="Wishlist item"
-                            >
-                              <Heart
-                                className={`w-4 h-4 transition-colors ${isItemWishlisted ? 'fill-accent text-accent' : 'text-primary/70 hover:text-primary'
-                                  }`}
-                              />
-                            </button>
-                          )}
-                          <ShareProductButton product={product} />
-                        </div>
-
-                        {product.stock <= 0 && (
-                          <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 pointer-events-none">
-                            <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-gray-900 text-white shadow-sm">OUT OF STOCK</span>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="mt-3 flex-1 flex flex-col justify-between">
-                        <div>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-primary/50 block truncate">
-                            {product.category?.name || 'Gifts'}
-                          </span>
-                          <Link to={`/product/${product.slug}`} className="block">
-                            <h3 className="font-sans text-sm sm:text-base font-bold text-primary group-hover:text-accent transition-colors line-clamp-1 mt-0.5">
-                              {product.name}
-                            </h3>
-                          </Link>
-                        </div>
-
-                        <div className="mt-2.5 sm:mt-3 flex items-center justify-between gap-1.5 pt-2 sm:pt-2.5 border-t border-border/10">
-                          <div className="min-w-0">
-                            <span className="font-editorial text-sm sm:text-lg font-black text-primary">
-                              ₹{(product.price / 100).toFixed(0)}
-                            </span>
-                            {hasDiscount && (
-                              <span className="text-[10px] sm:text-xs line-through text-primary/40 ml-1 font-medium">
-                                ₹{(product.compareAtPrice / 100).toFixed(0)}
-                              </span>
-                            )}
-                          </div>
-
-                          {!isAdmin && (() => {
-                            const isAdding = isAddingToCart(product.id, null);
-                            return (
-                              <button
-                                type="button"
-                                onClick={() => addToCart(product.id, null, 1)}
-                                disabled={product.stock <= 0 || isAdding}
-                                aria-busy={isAdding}
-                                className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-primary text-white hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm flex-shrink-0"
-                                aria-label={`Add ${product.name} to bag`}
-                              >
-                                {isAdding ? (
-                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                ) : (
-                                  <ShoppingBag className="w-3.5 h-3.5" />
-                                )}
-                                <span>Add</span>
-                              </button>
-                            );
-                          })()}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
+                {products.map(product => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    isAdmin={isAdmin}
+                    isWishlisted={isWishlisted(product.id)}
+                    onToggleWishlist={toggleWishlist}
+                    onAddToCart={addToCart}
+                    isAdding={isAddingToCart(product.id, null)}
+                  />
+                ))}
               </div>
             )}
 

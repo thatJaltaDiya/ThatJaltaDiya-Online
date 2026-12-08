@@ -95,7 +95,7 @@ export async function sendVerificationEmail(to, token, name) {
   const verifyUrl = `${env.CLIENT_ORIGINS[0]}/verify-email?token=${encodeURIComponent(token)}`;
   const html = `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #2D0C1E; border-radius: 12px; background-color: #FFFBF5; color: #2D0C1E;">
-      <h2 style="font-family: serif; color: #FF3366; margin-top: 0;">Welcome to That Jalta Diya! 🕯️✨</h2>
+      <h2 style="font-family: serif; color: #FF3366; margin-top: 0;">Welcome to That Jalta Diya!</h2>
       <p>Hello ${safeName},</p>
       <p>Thank you for joining our boutique! Please verify your email address to activate your account and start ordering handcrafted candle bouquets.</p>
       <div style="margin: 32px 0;">
@@ -140,7 +140,7 @@ export async function sendOrderConfirmationEmail(to, order) {
   const formattedTotal = (order.total / 100).toFixed(2);
   const html = `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #2D0C1E; border-radius: 12px; background-color: #FFFBF5; color: #2D0C1E;">
-      <h2 style="font-family: serif; color: #FF3366;">Thank you for your order! 🎉</h2>
+      <h2 style="font-family: serif; color: #FF3366;">Thank you for your order!</h2>
       <p>Your order <strong>#${safeOrderNumber}</strong> has been received and is being prepared.</p>
       <p><strong>Total Amount:</strong> ₹${formattedTotal}</p>
       <p>You can track your order status in your account dashboard at any time.</p>

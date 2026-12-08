@@ -4,11 +4,11 @@ import { prisma } from '../config/prisma.js';
 const DEFAULTS = {
   shippingFee: 0,                  // ₹0.00 in paise (free delivery)
   freeShippingThreshold: 0,        // ₹0.00 minimum order (no minimum)
-  announcementText: "HANDCRAFTED SOY CANDLE BOUQUETS ✨ FREE DELIVERY ON ALL ORDERS ✨ CUSTOM GIFT HAMPERS",
+  announcementText: "Handmade candles, crochet & gifts • Free delivery on all orders above ₹999 • Custom hampers on request • Order on WhatsApp 9007495070",
   storeName: "That Jalta Diya",
-  storeTagline: "Handcrafted candles, bouquets & gifts for every celebration.",
+  storeTagline: "Handmade candles, crochet and gifts for every celebration.",
   supportEmail: "thatjaltadiya@gmail.com",
-  supportPhone: "7488040540",
+  supportPhone: "9007495070",
   storeAddress: "",
   instagramHandle: "@thatjaltadiya",
   returnPolicyText: "",

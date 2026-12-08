@@ -1,8 +1,7 @@
 import React from 'react';
-import { Sparkles } from 'lucide-react';
 
 export function MarqueeStrip({
-  text = "HANDCRAFTED CANDLES, BOUQUETS & GIFTING ITEMS ✨ CUSTOM GIFT HAMPERS ✨ CLEAN BURNING NATURAL WAX",
+  text = "Handmade candles, crochet & gifts • Free delivery on all orders above ₹999 • Custom hampers on request • Order on WhatsApp 9007495070",
   className = "bg-accent text-white py-2.5",
 }) {
   const items = Array(4).fill(text);
@@ -13,7 +12,7 @@ export function MarqueeStrip({
         {items.map((str, idx) => (
           <div key={idx} className="flex items-center gap-6 mx-4">
             <span>{str}</span>
-            <Sparkles className="w-3.5 h-3.5 inline-block text-butter" />
+            <span aria-hidden="true" className="text-butter">•</span>
           </div>
         ))}
       </div>

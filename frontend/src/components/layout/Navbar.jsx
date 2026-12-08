@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ShoppingBag, Heart, User, Menu, X } from 'lucide-react';
+import { ShoppingCart, Heart, User, Menu, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useCart } from '../../context/CartContext.jsx';
 import { useWishlist } from '../../context/WishlistContext.jsx';
 import { useSiteSettings } from '../../context/SiteSettingsContext.jsx';
+import { useCategories } from '../../context/CategoriesContext.jsx';
 import { MarqueeStrip } from '../ui/MarqueeStrip.jsx';
 
 export function Navbar() {
@@ -12,6 +13,7 @@ export function Navbar() {
   const { cart } = useCart();
   const { wishlistItems } = useWishlist();
   const { settings } = useSiteSettings();
+  const { categories: menuCategories } = useCategories();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const showAuthPlaceholder = loading && hasSessionHint && !isAuthenticated;
   const storeName = settings.storeName || 'That Jalta Diya';
@@ -48,26 +50,26 @@ export function Navbar() {
                   {storeName}
                 </span>
                 <span className="hidden min-[360px]:block text-[8px] sm:text-[9px] uppercase font-bold tracking-wider text-accent leading-none mt-0.5 whitespace-nowrap">
-                  Candle Bouquets & Gifts
+                  Candles, Crochet &amp; Gifts
                 </span>
               </div>
             </Link>
           </div>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-4 xl:gap-8 font-bold text-xs xl:text-sm flex-1 justify-center">
+          <nav className="hidden lg:flex items-center gap-3.5 xl:gap-6 font-bold text-xs xl:text-sm flex-1 justify-center flex-wrap">
             <Link to="/shop" className="text-primary hover:text-accent transition-colors whitespace-nowrap py-1">
               All
             </Link>
-            <Link to="/shop?category=scented-candles" className="text-primary hover:text-accent transition-colors whitespace-nowrap py-1">
-              Scented Candles
-            </Link>
-            <Link to="/shop?category=candle-bouquets" className="text-primary hover:text-accent transition-colors whitespace-nowrap py-1">
-              Bouquets
-            </Link>
-            <Link to="/shop?category=gift-hampers" className="text-primary hover:text-accent transition-colors whitespace-nowrap py-1">
-              Other Gifts
-            </Link>
+            {menuCategories.map((cat) => (
+              <Link
+                key={cat.slug || cat.id}
+                to={`/shop?category=${encodeURIComponent(cat.slug)}`}
+                className="text-primary hover:text-accent transition-colors whitespace-nowrap py-1"
+              >
+                {cat.name}
+              </Link>
+            ))}
             <Link to="/contact" className="text-primary hover:text-accent transition-colors whitespace-nowrap py-1">
               Contact
             </Link>
@@ -95,13 +97,12 @@ export function Navbar() {
             {isAuthenticated && !isAdmin && (
               <Link
                 to="/cart"
-                className="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-butter border-2 border-border shadow-pop-sm hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-pop transition-all min-h-[40px]"
-                aria-label="View shopping bag"
+                className="relative p-2 rounded-full bg-butter border-2 border-border shadow-pop-sm hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-pop transition-all min-h-[40px] min-w-[40px] flex items-center justify-center"
+                aria-label="View shopping cart"
               >
-                <ShoppingBag className="w-4 h-4 text-primary" />
-                <span className="text-xs font-black hidden sm:inline">BAG</span>
+                <ShoppingCart className="w-4 h-4 text-primary" />
                 {cart.totalItems > 0 && (
-                  <span className="w-4 h-4 bg-primary text-white rounded-full text-[10px] font-extrabold flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-primary text-white rounded-full text-[10px] font-extrabold flex items-center justify-center">
                     {cart.totalItems}
                   </span>
                 )}
@@ -183,27 +184,16 @@ export function Navbar() {
           >
             All
           </Link>
-          <Link
-            to="/shop?category=scented-candles"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block py-2 text-base font-bold text-primary border-b border-border/10"
-          >
-            Scented Candles
-          </Link>
-          <Link
-            to="/shop?category=candle-bouquets"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block py-2 text-base font-bold text-primary border-b border-border/10"
-          >
-            Bouquets
-          </Link>
-          <Link
-            to="/shop?category=gift-hampers"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block py-2 text-base font-bold text-primary border-b border-border/10"
-          >
-            Other Gifts
-          </Link>
+          {menuCategories.map((cat) => (
+            <Link
+              key={cat.slug || cat.id}
+              to={`/shop?category=${encodeURIComponent(cat.slug)}`}
+              onClick={() => setMobileMenuOpen(false)}
+              className="block py-2 text-base font-bold text-primary border-b border-border/10"
+            >
+              {cat.name}
+            </Link>
+          ))}
           <Link
             to="/contact"
             onClick={() => setMobileMenuOpen(false)}

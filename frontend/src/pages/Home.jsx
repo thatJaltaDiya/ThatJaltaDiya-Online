@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Sparkles, ArrowRight, Heart, ShoppingBag, ShieldCheck, Truck, Gift, Loader2, Search, X } from 'lucide-react';
+import { ArrowRight, Heart, Truck, Gift, Loader2, Search, X } from 'lucide-react';
 import { Button } from '../components/ui/Button.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
-import { Card } from '../components/ui/Card.jsx';
 import { Skeleton } from '../components/ui/Skeleton.jsx';
-import { ShareProductButton } from '../components/ui/ShareProductButton.jsx';
+import { ProductCard } from '../components/ui/ProductCard.jsx';
 import { api } from '../services/api.js';
 import { useCart } from '../context/CartContext.jsx';
 import { useWishlist } from '../context/WishlistContext.jsx';
@@ -98,10 +97,11 @@ export function Home() {
   return (
     <>
       <Helmet>
-        <title>That Jalta Diya | Handcrafted Candle Bouquets & Aesthetic Gifts</title>
-        <meta name="description" content="Discover handcrafted candle bouquets, aesthetic scented candles, and curated gift hampers for birthdays, anniversaries, and romantic souls." />
-        <meta property="og:title" content="That Jalta Diya | Candle Bouquets & Girly Gifts" />
-        <meta property="og:description" content="Handcrafted soy candle bouquets and aesthetic gift hampers." />
+        <title>That Jalta Diya | Handmade Candles, Crochet &amp; Gifts</title>
+        <meta name="description" content="Handmade candles, crochet flowers, miniature bouquets, and gift hampers made in small batches and packed ready to gift." />
+        <meta property="og:title" content="That Jalta Diya | Handmade Candles, Crochet & Gifts" />
+        <meta property="og:description" content="Handmade candles, crochet flowers, miniature bouquets, and gift hampers made in small batches and packed ready to gift." />
+        <meta property="og:image" content="/images/hero-bouquet.jpg" />
       </Helmet>
 
       {/* Hero Section */}
@@ -112,7 +112,7 @@ export function Home() {
             <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
               <div className="inline-flex items-center gap-2">
                 <Badge variant="butter" tilt={true}>
-                  HANDCRAFTED WITH LOVE ✨
+                  HANDCRAFTED WITH LOVE
                 </Badge>
                 <Badge variant="sage" className="hidden sm:inline-flex">
                   PURE NATURAL WAX
@@ -120,11 +120,11 @@ export function Home() {
               </div>
 
               <h1 className="font-editorial text-3xl sm:text-5xl md:text-6xl lg:text-[4.2rem] font-extrabold tracking-tight text-primary leading-[1.08] break-words">
-                Candles, Bouquets <span className="whitespace-nowrap">&amp; Gifts</span> That <span className="text-accent underline decoration-butter decoration-wavy decoration-2">Steal Hearts</span>
+                Handmade gifts for the people <span className="text-accent underline decoration-butter decoration-wavy decoration-2">you love</span>
               </h1>
 
               <p className="text-base sm:text-lg text-primary/80 max-w-xl mx-auto lg:mx-0 font-medium leading-relaxed">
-                Discover heavenly-scented candles, curated bouquets, and thoughtful aesthetic gifts. Crafted with love for birthdays, anniversaries, and cozy self-care.
+                Candles, crochet flowers, miniature bouquets and gift hampers. Made by hand in small batches and packed ready to gift.
               </p>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 sm:gap-4 pt-2">
@@ -134,7 +134,7 @@ export function Home() {
                     <ArrowRight className="w-5 h-5 ml-2" />
                   </Button>
                 </Link>
-                <Link to="/shop?category=candle-bouquets" className="w-full sm:w-auto">
+                <Link to={`/shop?category=${encodeURIComponent(categories.find((c) => /bouquet/i.test(c.name))?.slug || 'bouquets')}`} className="w-full sm:w-auto">
                   <Button variant="outline" size="lg" className="w-full sm:w-auto">
                     View Candle Bouquets
                   </Button>
@@ -316,7 +316,10 @@ export function Home() {
                       {cat.name}
                     </h3>
                     <p className="text-[11px] text-primary/50 font-medium mt-0.5">
-                      {cat._count?.products || 0} Items
+                      {(() => {
+                        const count = cat._count?.products || 0;
+                        return `${count} ${count === 1 ? 'item' : 'items'}`;
+                      })()}
                     </p>
                   </div>
                 </Link>
@@ -330,12 +333,11 @@ export function Home() {
       <section className="py-12 sm:py-20 bg-canvas">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
-            <Badge variant="accent" tilt={true} className="mb-3">HANDPICKED SPECIALS</Badge>
             <h2 className="font-editorial text-2xl sm:text-4xl lg:text-5xl font-extrabold text-primary">
-              The Gifting Drop
+              Bestsellers
             </h2>
             <p className="text-xs sm:text-base text-primary/70 mt-2 sm:mt-3 font-medium">
-              Aesthetic hand-crafted candle bouquets, floral centerpieces, and dessert candles ready to spark joy.
+              Our most-loved pieces, ready to gift.
             </p>
           </div>
 
@@ -349,97 +351,17 @@ export function Home() {
                 </div>
               ))
             ) : (
-              featuredProducts.slice(0, 4).map(product => {
-                const primaryImg = product.images?.[0]?.url || "/uploads/placeholder.webp";
-                const isItemWishlisted = isWishlisted(product.id);
-                const hasDiscount = product.compareAtPrice && product.compareAtPrice > product.price;
-
-                return (
-                  <div
-                    key={product.id}
-                    className="bg-white rounded-2xl p-2.5 sm:p-3 border border-border/20 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between group"
-                  >
-                    <div className="relative">
-                      {/* Product Image */}
-                      <Link to={`/product/${product.slug}`} className="block overflow-hidden rounded-xl bg-surface/40 aspect-square relative">
-                        <img
-                          src={primaryImg}
-                          alt={product.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          onError={(e) => {
-                            e.target.onerror = null;
-                            e.target.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Crect width='300' height='300' fill='%23FFF5F7'/%3E%3Ccircle cx='150' cy='140' r='70' fill='%23FFE8A3' stroke='%232D0C1E' stroke-width='3'/%3E%3Ctext x='150' y='240' font-family='sans-serif' font-size='14' font-weight='bold' fill='%232D0C1E' text-anchor='middle'%3E" + encodeURIComponent(product.name.slice(0, 18)) + "%3C/text%3E%3C/svg%3E";
-                          }}
-                        />
-                      </Link>
-
-                      {/* Wishlist & Share Actions */}
-                      <div className="absolute top-2.5 right-2.5 flex flex-col gap-1.5">
-                        {!isAdmin && (
-                          <button
-                            onClick={() => toggleWishlist(product.id)}
-                            className="w-8 h-8 rounded-full bg-white/95 shadow-sm hover:scale-110 active:scale-95 flex items-center justify-center transition-all border border-border/10"
-                            aria-label="Wishlist item"
-                          >
-                            <Heart
-                              className={`w-4 h-4 transition-colors ${isItemWishlisted ? 'fill-accent text-accent' : 'text-primary/70 hover:text-primary'
-                                }`}
-                            />
-                          </button>
-                        )}
-                        <ShareProductButton product={product} />
-                      </div>
-                    </div>
-
-                    <div className="mt-3 flex-1 flex flex-col justify-between">
-                      <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-primary/50 block">
-                          {product.category?.name || 'Gifts'}
-                        </span>
-                        <Link to={`/product/${product.slug}`} className="block">
-                          <h3 className="font-sans text-sm sm:text-base font-bold text-primary group-hover:text-accent transition-colors line-clamp-1 mt-0.5">
-                            {product.name}
-                          </h3>
-                        </Link>
-                      </div>
-
-                      <div className="mt-2.5 sm:mt-3 flex items-center justify-between gap-1.5 pt-2 sm:pt-2.5 border-t border-border/10">
-                        <div className="min-w-0">
-                          <span className="font-editorial text-sm sm:text-lg font-black text-primary">
-                            ₹{(product.price / 100).toFixed(0)}
-                          </span>
-                          {hasDiscount && (
-                            <span className="text-[10px] sm:text-xs line-through text-primary/40 ml-1 font-medium">
-                              ₹{(product.compareAtPrice / 100).toFixed(0)}
-                            </span>
-                          )}
-                        </div>
-
-                        {!isAdmin && (() => {
-                          const isAdding = isAddingToCart(product.id, null);
-                          return (
-                            <button
-                              type="button"
-                              onClick={() => addToCart(product.id, null, 1)}
-                              disabled={product.stock <= 0 || isAdding}
-                              aria-busy={isAdding}
-                              className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-primary text-white hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm flex-shrink-0"
-                              aria-label={`Add ${product.name} to bag`}
-                            >
-                              {isAdding ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                              ) : (
-                                <ShoppingBag className="w-3.5 h-3.5" />
-                              )}
-                              <span>Add</span>
-                            </button>
-                          );
-                        })()}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })
+              featuredProducts.slice(0, 4).map(product => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  isAdmin={isAdmin}
+                  isWishlisted={isWishlisted(product.id)}
+                  onToggleWishlist={toggleWishlist}
+                  onAddToCart={addToCart}
+                  isAdding={isAddingToCart(product.id, null)}
+                />
+              ))
             )}
           </div>
 
@@ -461,18 +383,18 @@ export function Home() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
             <div className="flex flex-col items-center gap-2">
               <Truck className="w-7 h-7 text-primary" />
-              <h3 className="font-bold text-xs uppercase tracking-wider text-primary">Safe Delivery</h3>
-              <p className="text-xs text-primary/70">Shockproof gift packaging</p>
+              <h3 className="font-bold text-xs uppercase tracking-wider text-primary">Carefully packed.</h3>
+              <p className="text-xs text-primary/70">Every order is wrapped safely so it reaches you in perfect shape.</p>
             </div>
             <div className="flex flex-col items-center gap-2">
-              <Sparkles className="w-7 h-7 text-primary" />
-              <h3 className="font-bold text-xs uppercase tracking-wider text-primary">Clean Wax</h3>
-              <p className="text-xs text-primary/70">Zero smoke, phthalate-free fragrances</p>
+              <Heart className="w-7 h-7 text-primary" />
+              <h3 className="font-bold text-xs uppercase tracking-wider text-primary">Made by hand.</h3>
+              <p className="text-xs text-primary/70">Small batches, so no two pieces are exactly alike.</p>
             </div>
             <div className="flex flex-col items-center gap-2">
-              <ShieldCheck className="w-7 h-7 text-accent" />
-              <h3 className="font-bold text-xs uppercase tracking-wider text-primary">Good Quality</h3>
-              <p className="text-xs text-primary/70">Hand-poured in small batches</p>
+              <Gift className="w-7 h-7 text-accent" />
+              <h3 className="font-bold text-xs uppercase tracking-wider text-primary">Gift-ready.</h3>
+              <p className="text-xs text-primary/70">Beautiful packaging included.</p>
             </div>
           </div>
         </div>

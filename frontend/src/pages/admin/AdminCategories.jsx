@@ -7,6 +7,7 @@ import { Input } from '../../components/ui/Input.jsx';
 import { Modal } from '../../components/ui/Modal.jsx';
 import { api } from '../../services/api.js';
 import { useToast } from '../../context/ToastContext.jsx';
+import { useCategories } from '../../context/CategoriesContext.jsx';
 
 export function AdminCategories() {
   const [categories, setCategories] = useState([]);
@@ -16,6 +17,7 @@ export function AdminCategories() {
   const [submitting, setSubmitting] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const { showToast } = useToast();
+  const { refreshCategories } = useCategories();
 
   const MAX_CATEGORY_IMAGE_BYTES = 4 * 1024 * 1024;
 
@@ -103,7 +105,8 @@ export function AdminCategories() {
         showToast({ type: 'success', message: 'Category created!' });
       }
       setModalOpen(false);
-      loadCategories();
+      await loadCategories();
+      await refreshCategories();
     } catch (err) {
       showToast({ type: 'error', message: err.message || 'Action failed' });
     } finally {
@@ -117,7 +120,8 @@ export function AdminCategories() {
       const res = await api.delete(`/admin/categories/${id}`);
       if (res.success) {
         showToast({ type: 'info', message: 'Category deleted.' });
-        loadCategories();
+        await loadCategories();
+        await refreshCategories();
       }
     } catch (err) {
       showToast({ type: 'error', message: err.message || 'Cannot delete category' });
@@ -152,7 +156,12 @@ export function AdminCategories() {
               </div>
               <div className="min-w-0">
                 <h3 className="font-editorial text-sm sm:text-base font-bold text-primary truncate">{cat.name}</h3>
-                <span className="text-xs text-primary/60 font-semibold">{cat._count?.products || 0} Products</span>
+                <span className="text-xs text-primary/60 font-semibold">
+                  {(() => {
+                    const count = cat._count?.products || 0;
+                    return `${count} ${count === 1 ? 'Product' : 'Products'}`;
+                  })()}
+                </span>
               </div>
             </div>
 

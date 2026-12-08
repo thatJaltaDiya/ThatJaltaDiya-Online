@@ -77,29 +77,29 @@ export function AdminInventory() {
 
       {/* Current Product Inventory List */}
       <Card className="p-0 overflow-hidden bg-white">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto w-full">
           <table className="w-full text-left text-xs font-medium">
             <thead className="bg-surface border-b-2 border-border text-primary/70 uppercase tracking-wider text-[10px]">
               <tr>
-                <th className="py-3 px-4">Item Name</th>
-                <th className="py-3 px-4">SKU</th>
-                <th className="py-3 px-4">Category</th>
-                <th className="py-3 px-4">Units Available</th>
-                <th className="py-3 px-4 text-right">Action</th>
+                <th className="py-3 px-3">Item Name</th>
+                <th className="py-3 px-3 whitespace-nowrap">SKU</th>
+                <th className="py-3 px-3 whitespace-nowrap">Category</th>
+                <th className="py-3 px-3 whitespace-nowrap">Units Available</th>
+                <th className="py-3 px-3 text-right whitespace-nowrap">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/10">
               {products.map(p => (
                 <tr key={p.id} className="hover:bg-surface/50">
-                  <td className="py-3.5 px-4 font-bold text-primary">{p.name}</td>
-                  <td className="py-3.5 px-4 font-mono text-primary/60">{p.sku}</td>
-                  <td className="py-3.5 px-4">{p.category?.name}</td>
-                  <td className="py-3.5 px-4">
+                  <td className="py-3 px-3 font-bold text-primary">{p.name}</td>
+                  <td className="py-3 px-3 font-mono text-primary/60 whitespace-nowrap">{p.sku}</td>
+                  <td className="py-3 px-3 whitespace-nowrap">{p.category?.name}</td>
+                  <td className="py-3 px-3 whitespace-nowrap">
                     <Badge variant={p.stock <= 0 ? 'dark' : p.stock <= 5 ? 'accent' : 'sage'}>
                       {p.stock} units
                     </Badge>
                   </td>
-                  <td className="py-3.5 px-4 text-right">
+                  <td className="py-3 px-3 text-right whitespace-nowrap">
                     <Button
                       size="sm"
                       variant="outline"

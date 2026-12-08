@@ -27,7 +27,7 @@ export function AccountLayout() {
           <div className="min-w-0 w-full">
             <Badge variant="butter" tilt={true} className="mb-2">CUSTOMER DASHBOARD</Badge>
             <h1 className="font-editorial text-xl sm:text-3xl font-extrabold text-primary truncate">
-              Hello, {user?.name || 'Candle Lover'}! ✨
+              Hello, {user?.name || 'Candle Lover'}!
             </h1>
             <p className="text-xs text-primary/70 font-mono mt-1 truncate">{user?.email}</p>
           </div>

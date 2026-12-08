@@ -2,12 +2,13 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import DOMPurify from 'dompurify';
-import { Heart, ShoppingBag, ShieldCheck, Truck, Sparkles, ChevronRight, Check, Loader2 } from 'lucide-react';
+import { Heart, ShoppingBag, ShieldCheck, Truck, ChevronRight, Check, Loader2 } from 'lucide-react';
 import { Button } from '../components/ui/Button.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Card } from '../components/ui/Card.jsx';
 import { Skeleton } from '../components/ui/Skeleton.jsx';
 import { ShareProductButton } from '../components/ui/ShareProductButton.jsx';
+import { ProductCard } from '../components/ui/ProductCard.jsx';
 import { api } from '../services/api.js';
 import { useCart } from '../context/CartContext.jsx';
 import { useWishlist } from '../context/WishlistContext.jsx';
@@ -373,80 +374,18 @@ export function ProductDetail() {
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
-              {relatedProducts.map(rel => {
-                const isRelWishlisted = isWishlisted(rel.id);
-                const relHasDiscount = rel.compareAtPrice && rel.compareAtPrice > rel.price;
-                return (
-                <div
+              {relatedProducts.map(rel => (
+                <ProductCard
                   key={rel.id}
-                  className="bg-white rounded-2xl p-2.5 sm:p-3 border border-border/20 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between group"
-                >
-                  <div className="relative aspect-square rounded-xl overflow-hidden bg-surface/40 mb-3">
-                    <Link to={`/product/${rel.slug}`} className="block w-full h-full">
-                      <img
-                        src={rel.images?.[0]?.url || "/uploads/placeholder.webp"}
-                        alt={rel.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                    </Link>
-                    <div className="absolute top-2.5 right-2.5 flex flex-col gap-1.5">
-                      {!isAdmin && (
-                        <button
-                          type="button"
-                          onClick={() => toggleWishlist(rel.id)}
-                          className="w-8 h-8 rounded-full bg-white/95 shadow-sm hover:scale-110 active:scale-95 flex items-center justify-center transition-all border border-border/10"
-                          aria-label={`Wishlist ${rel.name}`}
-                        >
-                          <Heart
-                            className={`w-4 h-4 transition-colors ${
-                              isRelWishlisted ? 'fill-accent text-accent' : 'text-primary/70 hover:text-primary'
-                            }`}
-                          />
-                        </button>
-                      )}
-                      <ShareProductButton product={rel} />
-                    </div>
-                  </div>
-                  <div className="flex-1 flex flex-col justify-between">
-                    <Link to={`/product/${rel.slug}`} className="block">
-                      <h4 className="font-sans text-sm font-bold text-primary group-hover:text-accent transition-colors truncate">
-                        {rel.name}
-                      </h4>
-                    </Link>
-                    <div className="mt-2.5 flex items-center justify-between gap-1.5 pt-2 border-t border-border/10">
-                      <div className="min-w-0">
-                        <span className="font-editorial font-bold text-primary">₹{(rel.price / 100).toFixed(0)}</span>
-                        {relHasDiscount && (
-                          <span className="text-[10px] line-through text-primary/40 ml-1 font-medium">
-                            ₹{(rel.compareAtPrice / 100).toFixed(0)}
-                          </span>
-                        )}
-                      </div>
-                      {!isAdmin && (() => {
-                        const isAddingRel = isAddingToCart(rel.id, null);
-                        return (
-                          <button
-                            type="button"
-                            onClick={() => addToCart(rel.id, null, 1)}
-                            disabled={rel.stock <= 0 || isAddingRel}
-                            aria-busy={isAddingRel}
-                            className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-primary text-white hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm flex-shrink-0"
-                            aria-label={`Add ${rel.name} to bag`}
-                          >
-                            {isAddingRel ? (
-                              <Loader2 className="w-3 h-3 animate-spin" />
-                            ) : (
-                              <ShoppingBag className="w-3 h-3" />
-                            )}
-                            <span>Add</span>
-                          </button>
-                        );
-                      })()}
-                    </div>
-                  </div>
-                </div>
-                );
-              })}
+                  product={rel}
+                  headingLevel="h4"
+                  isAdmin={isAdmin}
+                  isWishlisted={isWishlisted(rel.id)}
+                  onToggleWishlist={toggleWishlist}
+                  onAddToCart={addToCart}
+                  isAdding={isAddingToCart(rel.id, null)}
+                />
+              ))}
             </div>
             {loadingMoreCategory && (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 mt-4">

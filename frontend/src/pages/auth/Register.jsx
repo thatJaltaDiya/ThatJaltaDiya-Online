@@ -70,7 +70,7 @@ export function Register() {
         <div className="w-16 h-16 rounded-full bg-emerald-100 border-2 border-border flex items-center justify-center mx-auto mb-4 shadow-pop">
           <Mail className="w-8 h-8 text-emerald-600" />
         </div>
-        <h2 className="font-editorial text-3xl font-extrabold text-primary mb-2">Check Your Inbox! 💌</h2>
+        <h2 className="font-editorial text-3xl font-extrabold text-primary mb-2">Check Your Inbox!</h2>
         <p className="text-sm text-primary/80 mb-6 font-medium">
           We sent a verification link to <strong>{form.email}</strong>. Please click the link to activate your gifting account before placing orders.
         </p>

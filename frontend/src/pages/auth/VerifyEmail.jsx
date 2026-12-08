@@ -52,7 +52,7 @@ export function VerifyEmail() {
           {status === 'success' && (
             <>
               <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
-              <h2 className="font-editorial text-2xl font-bold text-primary">Email Verified! 🎉</h2>
+              <h2 className="font-editorial text-2xl font-bold text-primary">Email Verified!</h2>
               <p className="text-xs text-primary/70">
                 Your account is activated and ready. You can now checkout and place gift orders!
               </p>

@@ -13,7 +13,7 @@ const POLICY_FIELDS = [
   {
     key: 'returnPolicyText',
     label: 'Return & Refund Policy',
-    placeholder: 'Leave blank to use the default Return & Cancellation Policy page, or enter custom policy text here...',
+    placeholder: 'Leave blank to use the default Return & Refund Policy page, or enter custom policy text here...',
   },
   {
     key: 'shippingPolicyText',
@@ -182,14 +182,14 @@ export function AdminSettings() {
               label="Support Phone / WhatsApp"
               value={settings.supportPhone || ''}
               onChange={(e) => setSettings({ ...settings, supportPhone: e.target.value })}
-              placeholder="7488040540"
+              placeholder="9007495070"
             />
           </div>
           <Input
             label="Store Tagline"
             value={settings.storeTagline || ''}
             onChange={(e) => setSettings({ ...settings, storeTagline: e.target.value })}
-            placeholder="Handcrafted candles, bouquets & gifts for every celebration."
+            placeholder="Handmade candles, crochet and gifts for every celebration."
           />
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-primary mb-1.5">
@@ -297,7 +297,7 @@ export function AdminSettings() {
           value={settings.announcementText || ''}
           onChange={(e) => setSettings({ ...settings, announcementText: e.target.value })}
           className="w-full p-3 rounded-xl border border-border/30 text-xs font-bold outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/10 shadow-sm"
-          placeholder="HANDCRAFTED CANDLES, BOUQUETS & GIFTING ITEMS ✨ CUSTOM GIFT HAMPERS"
+          placeholder="Handmade candles, crochet & gifts • Free delivery on all orders above ₹999 • Custom hampers on request • Order on WhatsApp 9007495070"
         />
         <Button
           size="sm"
@@ -350,7 +350,7 @@ export function AdminSettings() {
       >
         <div className="space-y-4 text-xs font-medium text-primary">
           <p className="text-red-700 font-bold">
-            ⚠️ WARNING: This will permanently remove all {demoStatus?.counts.products} demo products, categories, and their generated images from storage.
+            WARNING: This will permanently remove all {demoStatus?.counts.products} demo products, categories, and their generated images from storage.
           </p>
           <p>
             Any customer orders that reference demo products will safely keep their order item snapshots.

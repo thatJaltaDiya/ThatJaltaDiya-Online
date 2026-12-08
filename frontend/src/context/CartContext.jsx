@@ -98,7 +98,7 @@ export function CartProvider({ children }) {
       });
       if (res.success) {
         setCart(res.data);
-        showToast({ type: 'success', message: 'Added to your bag! 🌸' });
+        showToast({ type: 'success', message: 'Added to your bag!' });
       }
       return res;
     } catch (err) {

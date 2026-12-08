@@ -133,8 +133,8 @@ describe('Home Search Console & Admin Store/Policy Settings', () => {
     expect(await screen.findByText('My custom return policy rule.')).toBeInTheDocument();
     expect(screen.queryByLabelText(/instagram handle/i)).not.toBeInTheDocument();
     expect(screen.getByText('Phone / WhatsApp')).toBeInTheDocument();
-    const phoneLink = screen.getByRole('link', { name: '7488040540' });
-    expect(phoneLink).toHaveAttribute('href', 'tel:7488040540');
+    const phoneLink = screen.getByRole('link', { name: '9007495070' });
+    expect(phoneLink).toHaveAttribute('href', 'tel:9007495070');
     const instaLink = screen.getByRole('link', { name: /@thatjaltadiya/i });
     expect(instaLink).toHaveAttribute('href', 'https://www.instagram.com/thatjaltadiya/');
 

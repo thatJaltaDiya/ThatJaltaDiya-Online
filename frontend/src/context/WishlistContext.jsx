@@ -50,7 +50,7 @@ export function WishlistProvider({ children }) {
       const res = await api.post(`/wishlist/toggle/${productId}`);
       if (res.success) {
         if (res.data.isWishlisted) {
-          showToast({ type: 'success', message: 'Added to your favorites! 💖' });
+          showToast({ type: 'success', message: 'Added to your favorites!' });
         } else {
           showToast({ type: 'info', message: 'Removed from favorites.' });
         }
