@@ -1,13 +1,14 @@
-import React, { useState } from 'react';
-import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Flame, Lock, Mail, User, Phone, Check, ArrowRight } from 'lucide-react';
+import { Flame, Lock, Mail, User, Phone, Check, CheckCircle2, ArrowRight } from 'lucide-react';
 import { Button } from '../../components/ui/Button.jsx';
 import { Input } from '../../components/ui/Input.jsx';
 import { Card } from '../../components/ui/Card.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
+import { subscribeEmailVerified } from '../../utils/crossTabAuth.js';
 
 export function Register() {
   const [form, setForm] = useState({
@@ -18,11 +19,43 @@ export function Register() {
   });
   const [loading, setLoading] = useState(false);
   const [registered, setRegistered] = useState(false);
+  const [emailVerified, setEmailVerified] = useState(false);
   const { register, isAuthenticated, isAdmin } = useAuth();
   const { showToast } = useToast();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const rawRedirect = searchParams.get('redirect') || '/shop';
   const redirectUrl = rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/shop';
+
+  useEffect(() => {
+    if (!registered) return undefined;
+    const registeredEmail = form.email.trim().toLowerCase();
+
+    const unsubscribe = subscribeEmailVerified((verifiedEmail) => {
+      if (!verifiedEmail || verifiedEmail === registeredEmail) {
+        setEmailVerified(true);
+      }
+    });
+
+    return unsubscribe;
+  }, [registered, form.email]);
+
+  useEffect(() => {
+    if (!registered || !emailVerified) return undefined;
+    const targetParams = new URLSearchParams({
+      email: form.email.trim(),
+      verified: '1',
+    });
+    if (rawRedirect && rawRedirect !== '/shop') {
+      targetParams.set('redirect', redirectUrl);
+    }
+
+    const timer = setTimeout(() => {
+      navigate(`/login?${targetParams.toString()}`, { replace: true });
+    }, 800);
+
+    return () => clearTimeout(timer);
+  }, [registered, emailVerified, form.email, rawRedirect, redirectUrl, navigate]);
 
   if (isAuthenticated && !registered) {
     return <Navigate to={isAdmin ? '/admin' : redirectUrl} replace />;
@@ -65,6 +98,34 @@ export function Register() {
   };
 
   if (registered) {
+    const loginParams = new URLSearchParams({
+      email: form.email.trim(),
+    });
+    if (emailVerified) {
+      loginParams.set('verified', '1');
+    }
+    if (rawRedirect && rawRedirect !== '/shop') {
+      loginParams.set('redirect', redirectUrl);
+    }
+    const loginTarget = `/login?${loginParams.toString()}`;
+
+    if (emailVerified) {
+      return (
+        <div className="max-w-md mx-auto px-4 py-20 text-center">
+          <div className="w-16 h-16 rounded-full bg-emerald-100 border-2 border-border flex items-center justify-center mx-auto mb-4 shadow-pop">
+            <CheckCircle2 className="w-8 h-8 text-emerald-600" />
+          </div>
+          <h2 className="font-editorial text-3xl font-extrabold text-primary mb-2">Email Verified!</h2>
+          <p className="text-sm text-primary/80 mb-6 font-medium">
+            Your account <strong>{form.email}</strong> is activated. Redirecting you to Sign In...
+          </p>
+          <Link to={loginTarget}>
+            <Button variant="accent">Sign In Now</Button>
+          </Link>
+        </div>
+      );
+    }
+
     return (
       <div className="max-w-md mx-auto px-4 py-20 text-center">
         <div className="w-16 h-16 rounded-full bg-emerald-100 border-2 border-border flex items-center justify-center mx-auto mb-4 shadow-pop">
@@ -74,7 +135,7 @@ export function Register() {
         <p className="text-sm text-primary/80 mb-6 font-medium">
           We sent a verification link to <strong>{form.email}</strong>. Please click the link to activate your gifting account before placing orders.
         </p>
-        <Link to="/login">
+        <Link to={loginTarget}>
           <Button variant="accent">Proceed to Sign In</Button>
         </Link>
       </div>
