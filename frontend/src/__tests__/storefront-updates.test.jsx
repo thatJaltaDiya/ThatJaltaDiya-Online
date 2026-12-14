@@ -10,6 +10,8 @@ import { AdminCategories } from '../pages/admin/AdminCategories.jsx';
 import { Home } from '../pages/Home.jsx';
 import { ReturnPolicy } from '../pages/static/ReturnPolicy.jsx';
 import { Contact } from '../pages/static/Contact.jsx';
+import { FAQ } from '../pages/static/FAQ.jsx';
+import { About } from '../pages/static/About.jsx';
 import { SiteSettingsProvider } from '../context/SiteSettingsContext.jsx';
 import { CategoriesProvider } from '../context/CategoriesContext.jsx';
 import { ToastProvider } from '../context/ToastContext.jsx';
@@ -280,5 +282,27 @@ describe('Storefront Copy, Dynamic Navbar Menu, Footer, Cards, Contact & Admin F
       expect(screen.queryByText(/Single Admin Engine v1\.0/i)).not.toBeInTheDocument();
     });
     expect(container.querySelector('main')).toHaveClass('min-w-0');
+  });
+
+  it('renders all 15 FAQs and About Us / Our Story content', () => {
+    render(
+      <HelmetProvider>
+        <MemoryRouter>
+          <FAQ />
+          <About />
+        </MemoryRouter>
+      </HelmetProvider>
+    );
+
+    expect(screen.getByRole('heading', { name: 'Frequently Asked Questions (FAQs)' })).toBeInTheDocument();
+    expect(screen.getByText('1. How can I place an order?')).toBeInTheDocument();
+    expect(screen.getByText('15. Can I order a product that is currently out of stock?')).toBeInTheDocument();
+    expect(
+      screen.getByText(/You can reach us through our website's contact section or Instagram DM at @thatjaltadiya\./i)
+    ).toBeInTheDocument();
+
+    expect(screen.getByRole('heading', { name: 'About Us' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Our Story' })).toBeInTheDocument();
+    expect(screen.getByText(/Team ThatJaltaDiya/i)).toBeInTheDocument();
   });
 });
